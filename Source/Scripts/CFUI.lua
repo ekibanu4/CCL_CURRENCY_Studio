@@ -15,18 +15,22 @@ end
 function UI.install()
  local screen='/Game/Core/UI/3D/W_MoneyCounterScreen.W_MoneyCounterScreen_C'
  A.load(screen)
- A.hook(screen..':SetCurrencySettings',function(context,currency)
-  local p=R.currencies[U.tagName(currency)]
-  if p and not p.native then
-   UI.setCurrency(U.unwrap(context),p)
-  end
- end)
- local button='/Game/Core/UI/3D/W_MoneyCounterButton_DenominationSetting.W_MoneyCounterButton_DenominationSetting_C'
- A.load(button)
- A.hook(button..':SetCurency',function(context,currency)
-  local p=R.currencies[U.tagName(currency)]
-  if p and not p.native then UI.setIcon(U.unwrap(context),p)end
- end)
+ -- NewCurrencyCore's Tier 3 counter shows this mod's currency pictures itself (CurrencyIcon.png), on the screen
+ -- and on the denomination button
+ if not require('CFInterop').xxl then
+  A.hook(screen..':SetCurrencySettings',function(context,currency)
+   local p=R.currencies[U.tagName(currency)]
+   if p and not p.native then
+    UI.setCurrency(U.unwrap(context),p)
+   end
+  end)
+  local button='/Game/Core/UI/3D/W_MoneyCounterButton_DenominationSetting.W_MoneyCounterButton_DenominationSetting_C'
+  A.load(button)
+  A.hook(button..':SetCurency',function(context,currency)
+   local p=R.currencies[U.tagName(currency)]
+   if p and not p.native then UI.setIcon(U.unwrap(context),p)end
+  end)
+ end
  local path='/Game/Core/UI/HUD/ScanObjects/W_ScanCurrencyList.W_ScanCurrencyList_C'
  A.load(path)
  A.hook(path..':GetDenominationOrder',function(context,out)

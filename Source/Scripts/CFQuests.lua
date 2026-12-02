@@ -131,17 +131,35 @@ function Q.install()
    end
   end
  end)
+ -- Codes of every currency the game knows (its own, this mod's and other mods'), read on first use: by then
+ -- every mod has registered its currencies in FL_InteractiveObject.GetCurrencies.
+ local known
+ local function knownCodes(context)
+  if known then return known end
+  local codes={usd=true,eur=true,jpy=true,gbp=true}
+  pcall(function()
+   local out={};R.lib:GetCurrencies(U.unwrap(context):GetWorld(),out)
+   for key in pairs(out.Currencies or{})do
+    local code=U.tagName(key):match('^Object%.Property%.Denomination%.([%w_]+)$')
+    if code then codes[code:lower()]=true end
+   end
+  end)
+  for _,p in ipairs(R.packs)do codes[p.code:lower()]=true end
+  known=codes;return codes
+ end
  A.hook(prefix..'PickMoneyCurrency',function(context,amount,rules)
   local rule=selected(rules);if rule then return U.tag(rule.p.tag)end
-  -- Keep explicit native denomination/currency requirements (including coins).
-  local nativePinned=false;local coinsOnly=false
+  -- Keep explicit denomination/currency requirements (including coins). The game's rules name the currency
+  -- after the kind (bills-usd, packs-gbp20) and so do those of other currency mods (bills-rub5000): only the
+  -- four native codes were checked before, and orders of other mods got a random currency.
+  local pinned=false;local coinsOnly=false;local codes=knownCodes(context)
   each(U.unwrap(rules),function(name)
    local name=U.name(name):lower()
    local currency=name:match('^[%a]+%-([%a]+)')
    if name=='coins'or name=='rolls'or name:match('^coins%-')or name:match('^coin%-')or name:match('^rolls%-')then coinsOnly=true end
-   if currency=='usd'or currency=='eur'or currency=='jpy'or currency=='gbp'then nativePinned=true end
+   if currency and codes[currency]then pinned=true end
   end)
-  if nativePinned then return end
+  if pinned then return end
   -- The native picker also sees our expanded bill denomination map, so simply
   -- leaving its result unchanged is insufficient for a generic coins activity.
   if coinsOnly then return coinCurrency(U.unwrap(context))end
