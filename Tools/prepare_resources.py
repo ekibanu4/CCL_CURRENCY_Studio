@@ -42,7 +42,7 @@ def prepare(tools):
   assert z.testzip()is None and not any('/UAH1992/'in n for n in z.namelist())
  report={'result':'PASS','core_sha256':package_io.fingerprint(core),'core_format':'folder','tools':{n:sha(bins/n)for n in('repak.exe','retoc.exe')},'native':{p.name:sha(p)for p in native.iterdir()if p.is_file()}}
  report['matches_original_native_payload']=report['native']==provenance.get('native_payload_sha256',{})
- raw=work/'VisualChunks'/datetime.now().strftime('%Y%m%d-%H%M%S-%f');result=subprocess.run([str(bins/'retoc.exe'),'unpack-raw',str(native/'CurrencyFrameworkVisuals_1000_P.utoc'),str(raw)],capture_output=True)
+ raw=work/'VisualChunks'/datetime.now().strftime('%Y%m%d-%H%M%S-%f');raw.parent.mkdir(parents=True,exist_ok=True);result=subprocess.run([str(bins/'retoc.exe'),'unpack-raw',str(native/'CurrencyFrameworkVisuals_1000_P.utoc'),str(raw)],capture_output=True)
  (work/'unpack-raw.log').write_bytes(result.stdout+result.stderr)
  if result.returncode:raise RuntimeError('Could not verify native chunks')
  report['visual_chunk_sha256']={p.relative_to(raw).as_posix():sha(p)for p in(raw/'chunks').rglob('*')if p.is_file()}

@@ -1,5 +1,9 @@
 # Nexus Mods source review — 1.15.0-beta
 
+> This experimental PR review branch is not the source certified by the release
+> hashes below. For the released snapshot use the linked v1.15.0-beta tag.
+> See [PR #1 review](docs/PR-1-REVIEW.md) for the experimental merge's defects.
+
 Creator: **Crazy Metal with Codex/GPT**.
 
 - Exact release source: https://github.com/ekibanu4/CCL_CURRENCY_Studio/tree/v1.15.0-beta

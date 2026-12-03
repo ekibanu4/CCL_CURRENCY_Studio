@@ -60,12 +60,39 @@ function R.load(root)
  end
  assert(#R.order>0,'No currency denominations enabled')
 end
+-- Leaves a custom currency out before anything is registered for it.
+local function drop(p,why)
+ local function without(list,keep)local out={};for _,v in ipairs(list)do if keep(v)then out[#out+1]=v end end;return out end
+ R.packs=without(R.packs,function(q)return q~=p end);R.customPacks=without(R.customPacks,function(q)return q~=p end)
+ R.order=without(R.order,function(d)return d.pack~=p end);R.currencies[p.tag]=nil
+ for _,d in ipairs(p.denominations)do R.denominations[d.tag]=nil end
+ U.log('Currency '..p.code..' ('..p.id..') left out: '..why)
+end
+-- With FL_Visual's own table (before this mod's material hooks): does the game or another mod give this
+-- denomination a real material, i.e. is it an existing note rather than one this mod adds?
+local function hasNativeMaterial(world,tag)
+ local fv=A.load('/Game/Core/Objects/System/FL_Visual.FL_Visual_C'):GetCDO()
+ local ok,m=pcall(function()return fv['Get Desired Bill Material'](fv,false,false,false,U.tag(tag),world)end)
+ m=ok and U.unwrap(m)or nil
+ return m~=nil and m:IsValid()and not m:GetFName():ToString():find('Invalid',1,true)
+end
 function R.install(world)
  R.lib=A.load('/Game/Core/Objects/System/FL_InteractiveObject.FL_InteractiveObject_C'):GetCDO()
+ local I=require('CFInterop');local hosted=I.table
+ -- One currency code, one owner: a currency whose rate another mod has registered already stays that mod's.
+ local settings=StaticFindObject('/Script/CashCleanerSim.Default__ProjectSettings')
+ assert(U.valid(settings),'Money conversion settings unavailable')
+ for _,p in ipairs({table.unpack(R.customPacks)})do
+  local ok,found=pcall(function()return settings.MoneyCurrencyConversionRate:Find(U.tag(p.tag))end)
+  if ok and found~=nil then drop(p,'another installed mod already registers '..p.tag)end
+ end
+ if #R.order==0 then U.log('No currencies left to register');return end
  -- Copy plain native metadata while the reflected map values are live. Never
  -- retain borrowed structs or reindex the game's original denominations.
+ -- With NewCurrencyCore hosting the table, the hooks only read it once and are removed: the rows of this mod
+ -- are in the loaded bytecode already, at their own positions (no per-call Lua).
  local capture=true;local active=false
- A.hook(prefix..'GetDenominations',function(_,w,bills)
+ local denomPre,denomPost=A.hook(prefix..'GetDenominations',function(_,w,bills)
   local map=U.unwrap(bills)
   if capture then map:ForEach(function(tag,value)
    local v=U.unwrap(value);local name=U.tagName(tag)
@@ -81,8 +108,9 @@ function R.install(world)
   end
  end)
  R.lib:GetDenominations(world,{},{},{});capture=false
+ if hosted then pcall(UnregisterHook,prefix..'GetDenominations',denomPre,denomPost)end
  local readingIndex=true;local maxIndex=-1
- A.hook(prefix..'GetDenominationIndex',function(_,denomination,w,index)
+ local indexPre,indexPost=A.hook(prefix..'GetDenominationIndex',function(_,denomination,w,index)
   local name=U.tagName(denomination)
   if readingIndex then
    local row=R.nativeSnapshot[name]
@@ -93,6 +121,11 @@ function R.install(world)
  end)
  for name in pairs(R.nativeSnapshot)do R.lib:GetDenominationIndex(U.tag(name),world,{})end
  readingIndex=false;local nextIndex=maxIndex+1
+ if hosted then
+  pcall(UnregisterHook,prefix..'GetDenominationIndex',indexPre,indexPost)
+  -- every row (this mod's too) has its native position: d.index is that position, never overridden
+  for _,d in ipairs(R.order)do local row=R.nativeSnapshot[d.tag];if row and row.index then d.index=row.index end end
+ end
  for _,p in ipairs(R.packs)do
   if p.native then
    local values={};local count=0
@@ -100,9 +133,10 @@ function R.install(world)
     count=count+1;local d={tag=row.tag,value=row.value,pack=p};values[d.value]=d;R.stateDenominations[d.tag]=d
    end end
    for _,d in ipairs(p.denominations)do
-    d.native_existing=R.nativeSnapshot[d.tag]~=nil
-    if d.native_existing then assert(R.nativeSnapshot[d.tag].value==d.value,'Native denomination value changed')
-    else d.index=nextIndex;nextIndex=nextIndex+1 end
+    -- hosted: the table has this mod's added notes as well, so a note exists when the material table knows it
+    if hosted then d.native_existing=hasNativeMaterial(world,d.tag)else d.native_existing=R.nativeSnapshot[d.tag]~=nil end
+    if d.native_existing then assert(not R.nativeSnapshot[d.tag]or R.nativeSnapshot[d.tag].value==d.value,'Native denomination value changed')
+    elseif not hosted then d.index=nextIndex;nextIndex=nextIndex+1 end
     if not d.collectible or not values[d.value]then values[d.value]=d end
    end
    p.counter_denominations={};for _,d in pairs(values)do p.counter_denominations[#p.counter_denominations+1]=d end
@@ -118,26 +152,29 @@ function R.install(world)
  active=true
  local tags=StaticFindObject('/Script/GameplayTags.Default__BlueprintGameplayTagLibrary')
  for _,d in ipairs(R.order)do assert(tags:MatchesTag(U.tag(d.tag),U.tag(d.pack.tag),false),'Startup tag absent: '..d.tag..'; run Setup and restart')end
- A.hook(prefix..'GetCurrencies',function(_,w,out)
-  local map=U.unwrap(out);for _,p in ipairs(R.customPacks)do map:Add(U.tag(p.tag),p.code)end
- end)
- A.hook(prefix..'GetCurrencySymbol',function(_,currency,w,out)
-  local p=R.currencies[U.tagName(currency)];if p and not p.native then out:set(p.symbol)end
- end)
- -- Rarity does not add a denomination. A collectible-only authoring row must
- -- not become ordinary quest filler through the native denomination map.
+ -- hosted: the currency symbols are in the loaded GetCurrencies table (GetCurrencySymbol reads it)
+ if not hosted then
+  A.hook(prefix..'GetCurrencies',function(_,w,out)
+   local map=U.unwrap(out);for _,p in ipairs(R.customPacks)do map:Add(U.tag(p.tag),p.code)end
+  end)
+  A.hook(prefix..'GetCurrencySymbol',function(_,currency,w,out)
+   local p=R.currencies[U.tagName(currency)];if p and not p.native then out:set(p.symbol)end
+  end)
+ end
+ -- Preserve 1.15 collectible-only filtering independently of the hosted table.
  A.hook(prefix..'GetBillDenominationsByCurrency',function(_,currency,w,out)
   local p=R.currencies[U.tagName(currency)];if not p then return end
   for _,d in ipairs(p.collectible_denominations)do if not R.variant(d.tag,false)and not R.nativeSnapshot[d.tag]then U.unwrap(out):Remove(U.tag(d.tag))end end
  end)
  -- Read FName while its native out-struct is live. This UE4SS build does not
  -- copy TagName into the plain Lua table returned by a reflected struct call.
- A.hook(prefix..'GetDenominationFromState',function(_,id,w,valid,denomination)
-  if stateQuery then stateQuery.valid=U.unwrap(valid);stateQuery.name=U.tagName(denomination)end
- end)
+ -- Only the Tier 3 counter filter asks (R.fromState): no hook while NewCurrencyCore handles the counter.
+ if not I.xxl then
+  A.hook(prefix..'GetDenominationFromState',function(_,id,w,valid,denomination)
+   if stateQuery then stateQuery.valid=U.unwrap(valid);stateQuery.name=U.tagName(denomination)end
+  end)
+ end
  -- Native money aggregation/conversion reads project settings, not the BP maps.
- local settings=StaticFindObject('/Script/CashCleanerSim.Default__ProjectSettings')
- assert(U.valid(settings),'Money conversion settings unavailable')
  -- Native rates are currency units per USD (JPY=100), whereas pack data
  -- expresses USD per currency unit for clarity.
  for _,p in ipairs(R.customPacks)do settings.MoneyCurrencyConversionRate:Add(U.tag(p.tag),1/p.usd_rate)end

@@ -28,3 +28,6 @@ def main():
   report.write_text(json.dumps(result,indent=2),encoding='utf-8');return 0
  except Exception:
   report.write_text(json.dumps({'result':'FAIL','error':traceback.format_exc()},indent=2),encoding='utf-8');return 1
+
+if __name__=='__main__':
+ import sys;sys.exit(main())

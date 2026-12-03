@@ -1,5 +1,11 @@
 # Currency Studio
 
+> **Experimental PR #1 merge review — not a release.**
+> This branch contains known integration defects. See
+> [the review and recommendation](docs/PR-1-REVIEW.md) and
+> [reproduction instructions](docs/PR-1-TESTING.md).
+> The release information below describes the unchanged published 1.15 baseline.
+
 Visual currency editor and Currency Framework runtime for **Cash Cleaner Simulator**.
 Created by **Crazy Metal with Codex/GPT**.
 

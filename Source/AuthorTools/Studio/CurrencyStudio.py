@@ -876,7 +876,7 @@ class Studio(NativeCurrencyMixin,GameStudioMixin,tk.Tk):
     def project(self):self.store_currency();self.store_quests();return {'schema_version':1,'currencies':copy.deepcopy(self.currencies),'base_selection':copy.deepcopy(self.base_selection),'base_edits':copy.deepcopy(self.base_edits),'story_quests':copy.deepcopy(self.story_choices)}
     def check(self):
         def run():
-            self.store_currency();self.load_base(silent=True);p=self.project();result=validate_project(p,self.base);self.status.set('Validated: ZIP includes '+str(result['total_currencies'])+' currencies and '+str(result['slots'])+' denominations; '+str(result['slots'])+'/'+str(pile_capacity(self.base))+' pile slots used.');return p
+            self.store_currency();self.load_base(silent=True);p=self.project();result=validate_project(p,self.base);self.status.set('Validated: ZIP includes '+str(result['total_currencies'])+' currencies and '+str(result['slots'])+' denominations; '+str(result['slots'])+'/'+str(pile_capacity(self.base))+' pile slots used'+(' (over the reserve: alone, notes past the '+str(pile_capacity(self.base))+'th are not drawn in heaps; with NewCurrencyCore installed there is no limit)'if result.get('pile_overflow')else'')+'.');return p
         return self.guarded(run)
     def save_project(self):
         p=self.project();path=filedialog.asksaveasfilename(title="Save project with image copies",defaultextension='.json',filetypes=[("Currency Studio project",'*.json')])

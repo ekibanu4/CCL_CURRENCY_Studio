@@ -8,7 +8,7 @@ Conflict resolution completes before creating a combined archive.
 import copy,hashlib,json,re,subprocess,zipfile
 from datetime import datetime
 from pathlib import Path
-from builder import base_info,MOD,TAGPAK,VIRTUAL,sha
+from builder import base_info,MOD,TAGPAK,VIRTUAL,sha,read_tags,tag_entries,tags_file
 from currency_data import DataError,quote
 from build_tools import tool,authoring_path
 
@@ -84,20 +84,16 @@ def merge(base_zip,archives,output,resolve=None,reserved=(),progress=lambda text
   files[prefix+'packs.lua']=('return {'+','.join(quote(r['pack']['id'])for r in chosen)+'}\n').encode()
   # Merge tag declarations, including historical chapter tags and unrelated tags.
   repak=tool('repak.exe')
-  lines=[];declared=set()
+  entries=[];declared=set()
   for i,source in enumerate(sources):
    with package_io.open_package(source['path'])as z:(work/(str(i)+'.pak')).write_bytes(z.read(TAGPAK))
-   r=subprocess.run([str(repak),'get',str(work/(str(i)+'.pak')),VIRTUAL],capture_output=True,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
-   if r.returncode:raise DataError('Cannot read currency tags from '+source['path'].name)
-   config=r.stdout.decode('utf-16')if r.stdout.startswith((b'\xff\xfe',b'\xfe\xff'))else r.stdout.decode('utf-8-sig')
-   for line in config.splitlines():
-    match=re.search(r'\bTag\s*=\s*"([^"]+)"',line)
-    if match:
-     key=match[1].casefold()
-     if key in declared:continue
-     declared.add(key);lines.append(line)
-    elif i==0:lines.append(line)
-  target=work/'Tags'/VIRTUAL;target.parent.mkdir(parents=True);target.write_text('\n'.join(lines)+'\n',encoding='utf-8')
+   try:config=read_tags(repak,work/(str(i)+'.pak'))
+   except DataError:raise DataError('Cannot read currency tags from '+source['path'].name)
+   for tag,line in tag_entries(config):
+    key=tag.casefold()
+    if key in declared:continue
+    declared.add(key);entries.append((tag,line))
+  target=work/'Tags'/VIRTUAL;target.parent.mkdir(parents=True);target.write_text(tags_file(entries),encoding='utf-8')
   r=subprocess.run([str(repak),'pack',str(work/'Tags'),str(work/'MergedTags.pak')],capture_output=True,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
   if r.returncode:raise DataError('Cannot build merged currency tags')
   files[TAGPAK]=(work/'MergedTags.pak').read_bytes()
