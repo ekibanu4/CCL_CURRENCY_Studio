@@ -3,9 +3,13 @@
 ## What players install
 
 1. Install UE4SS for Cash Cleaner Simulator, following its installation guide.
-2. Close the game. Extract **CurrencyFramework-Core-0.14.0-beta.zip** into the
-   game's **CashCleanerSimulator** directory, where `Binaries` and `Content` live.
-3. Extract one or more **Project Pack ZIPs** into that same directory.
+2. Close the game. New ZIPs have one top-level **CashCleanerSimulator/** folder
+   for Vortex. Extract Core into **Cash Cleaner Simulator**, the parent of the
+   game's CashCleanerSimulator directory, or let Vortex deploy it.
+3. Extract your **Project Pack ZIPs** into that same parent directory. The result
+   must be CashCleanerSimulator/Binaries and CashCleanerSimulator/Content; avoid
+   a doubled CashCleanerSimulator/CashCleanerSimulator path. Studio2.0.1 also
+   installs both new wrapped and older flat ZIPs directly into the selected game.
 4. Start the game. Core registers the installed packs during startup.
 
 Core is the shared engine: Lua runtime, tags and the native pile library. It has

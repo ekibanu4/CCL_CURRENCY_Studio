@@ -1,5 +1,5 @@
 """Test a locally rebuilt EXE without Python discovery or a real game install."""
-import argparse,ctypes,hashlib,json,os,shutil,subprocess,sys,time
+import argparse,ctypes,hashlib,json,os,shutil,subprocess,sys,time,zipfile
 from datetime import datetime
 from ctypes import wintypes
 from pathlib import Path
@@ -42,6 +42,8 @@ def main():
  custom_pack=compiled(['--build-project',fixture['project'],'--project-id','compiled-review','--output',str(run/'ModularOutput'),'--output-format','Both'],'ModularCustom')
  native_pack=compiled(['--build-project',fixture['native_project'],'--project-id','compiled-native','--output',str(run/'ModularNative'),'--folder-only'],'ModularNative')
  for record,identity in ((custom_pack,'compiled-review'),(native_pack,'compiled-native')):
+  for archive in (record['zip'],record['core_zip']):
+   with zipfile.ZipFile(archive)as z:assert all(name.startswith('CashCleanerSimulator/')for name in z.namelist())
   assert record['compiled']and record['project_id']==identity and Path(record['folder']).is_dir()
   assert modular_game._archive_payload(record['zip'])[0]==identity
   assert modular_game._archive_payload(record['folder'])[0]==identity
@@ -96,6 +98,7 @@ def main():
  report={'result':'PASS','mode':args.mode,'exe':str(exe),'compiled_without_python_discovery':True,'folder_build':True,'local_temp':True,'gui_started_and_closed':True,'game_modified':False}
  report.update(native_currencies=4,native_changes=8,native_UV=True,native_frames=True,exact_runtime=True,clean_root_layout=True,single_app_process=args.mode=='standalone')
  report.update(modular_folder_and_zip=True,modular_compiled_install=True,modular_native_identity=True,core_budget_96=True,core_zip=custom_pack['core_zip'],run=str(run))
+ report.update(vortex_game_root_wrapper=True)
  (ROOT/'Build'/('latest-'+args.mode+'-test.json')).write_text(json.dumps(report,indent=2))
  (run/'result.json').write_text(json.dumps(report,indent=2));print(json.dumps(report,indent=2))
 if __name__=='__main__':main()

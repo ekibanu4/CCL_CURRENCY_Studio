@@ -15,7 +15,7 @@ from build_tools import core_template, tool
 from currency_data import DataError, load_lua, quote
 from modular_exports import (CORE_CONFIG, CORE_KIND, MOD, NATIVE, PROJECT_KIND,
                              _run, _tag_pak, _write_zip, export_core, export_project,
-                             new_project_id, project_id)
+                             new_project_id, project_id, archive_paths)
 from builder import TAGPAK, VIRTUAL, read_tags, tag_entries
 from pile_assets import PREFIX as VISUALS
 from studio_version import PILE_CAPACITY, COIN_CAPACITY
@@ -276,12 +276,13 @@ def _archive_payload(source):
         data.seek(0)
         source = data
     with zipfile.ZipFile(source) as archive:
-        names = [name for name in archive.namelist() if not name.endswith('/')]
+        paths = archive_paths(archive)
+        names = list(paths)
         markers = [name for name in names if name == package_io.MANIFEST or name.endswith('/' + PROJECT_RECORD)]
         if len(markers) != 1:
             raise DataError('Choose a Core ZIP or a Project Pack ZIP.')
         marker, = markers
-        record = json.loads(archive.read(marker))
+        record = json.loads(archive.read(paths[marker]))
         identifier = None
         if marker != package_io.MANIFEST:
             identifier = project_id(record['id'])
@@ -293,11 +294,11 @@ def _archive_payload(source):
         items = {}
         for row in rows.values():
             name = row['path']
-            data = archive.read(name)
+            data = archive.read(paths[name])
             if len(data) != row['bytes'] or hashlib.sha256(data).hexdigest() != row['sha256']:
                 raise DataError(f'Package checksum failed: {name}')
             items[name] = data
-        items[marker] = archive.read(marker)
+        items[marker] = archive.read(paths[marker])
     return identifier, items
 
 
@@ -317,7 +318,10 @@ def _existing(game, identifier):
 def archive_base(source, cache):
     """Read a combined authoring ZIP or convert a Project Pack to an editor base."""
     if Path(source).is_dir():
-        modular = any((Path(source) / PROJECTS).glob('*/' + PROJECT_RECORD))
+        folder = Path(source)
+        if (folder / 'CashCleanerSimulator').is_dir():
+            folder = folder / 'CashCleanerSimulator'
+        modular = any((folder / PROJECTS).glob('*/' + PROJECT_RECORD))
     else:
         with zipfile.ZipFile(source) as archive:
             modular = any(name.endswith('/' + PROJECT_RECORD) for name in archive.namelist())

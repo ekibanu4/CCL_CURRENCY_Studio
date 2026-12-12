@@ -1,10 +1,10 @@
 {
-  "version": "2.0.0-beta",
+  "version": "2.0.1-beta",
   "distribution_mode": "standalone",
   "layout": "single-main-exe",
   "runtime_version": "0.14.0-beta",
-  "release_archive": "CurrencyStudio-2.0.0-beta-Standalone.zip",
-  "original_core_sha256": "76d58abe1acda7be28823884394d9766475846c5b4a4661e6a66e925abbf1ab0",
+  "release_archive": "CurrencyStudio-2.0.1-beta-Standalone.zip",
+  "original_core_sha256": "59c0408f44594867ed6d20a8b625dfb82c31bd5631c34670afb0b1c3f6c0d84d",
   "source_sha256": {
     "Source/AuthorTools/Studio/banknotes.py": "812f0a7bec49f545440276be158cac040d377a6e5259ebfe758964c318e246ac",
     "Source/AuthorTools/Studio/base_edit.py": "51c80020d615d91d7fa2b02c3309e8300d58ab4cc5ab424aad1f1bb616764102",
@@ -27,8 +27,8 @@
     "Source/AuthorTools/Studio/frame_assets.py": "9e3aad734a9885f37c4907893512d0cc0244e6f0c4f6f88c7f6ed58de31505c1",
     "Source/AuthorTools/Studio/game_install.py": "6071b3438435d0d61bb353a3bddf27ac52c7d9d213ac0d5e9e031369be784338",
     "Source/AuthorTools/Studio/game_ui.py": "31d153e191aeabcfae35e996e204faaba92e883bf6da440e6cd0c0faf1ce4244",
-    "Source/AuthorTools/Studio/modular_exports.py": "63bd24b9a0755968e601824662ed475eac2677a976a6bef6785e68d829ca0e6d",
-    "Source/AuthorTools/Studio/modular_game.py": "f66a20c1de7994889c085976c8ec570670fd01ebb7232b254766561ae4dee127",
+    "Source/AuthorTools/Studio/modular_exports.py": "57a2297c6b7fdfd4aecde5e3dd3e1e6e1d44d96540b05c091193d60b5add0c41",
+    "Source/AuthorTools/Studio/modular_game.py": "3d1edebdd12a9bc6b86ab5006a0ed0a9727b3da60e57e03f703c999d780da722",
     "Source/AuthorTools/Studio/native_currencies.py": "56a354ea563f2d1eead7b2b5c102c501c68ab85980fd23fc73a410dd5d674307",
     "Source/AuthorTools/Studio/native_ui.py": "e272453379def878af1c6f94a8cfecf1bc4159201732ebe3084775aee67d980d",
     "Source/AuthorTools/Studio/package_io.py": "d17a6828d42481477e6905def186e270fb4ea24b919ff50b1d47a2780ea759a3",
@@ -42,7 +42,7 @@
     "Source/AuthorTools/Studio/story_data.py": "2fb5b496f2d8baeff76b7a7a05818820e6b22d1f9dbb4ec80dadf4a75c51bc0d",
     "Source/AuthorTools/Studio/studio_cli.py": "6938e65eede1c2e353ff61c7215258e7166407aa8f9ea4173e894e9f24f73414",
     "Source/AuthorTools/Studio/studio_paths.py": "2d315165ee99275c08ffb06dc7c76f699a002f115be1525f181aeb50e6730735",
-    "Source/AuthorTools/Studio/studio_version.py": "b81250ec5e04c3a9b6d9eb531bf4935957c7f6ab92d940c481c331b26ab08278",
+    "Source/AuthorTools/Studio/studio_version.py": "937c01bc91ed56f57d4126e8441c7537407066838017666f05428df41e6ff764",
     "Source/AuthorTools/Studio/ui_widgets.py": "53781ad394f99d561a6da2d708ccb7920fbb1ce468dab393f048ed3d09cbb031",
     "Source/AuthorTools/Studio/zip_import.py": "dddd77ae149860b35e6f2d89e327da58c7d63f583f7f019f0c3af56a5470aee0"
   },
@@ -588,8 +588,8 @@
   "native_payload_sha256": {
     "CurrencyFrameworkTags_999_P.pak": "ce38ec7088de74fb6f86d4d77fdeb124ee481c1f0194442e0eade7a774285e61",
     "CurrencyFrameworkVisuals_1000_P.pak": "75e7144577253917f6da7312ef5e585b12fb728226a22b0938323751a6b555cd",
-    "CurrencyFrameworkVisuals_1000_P.ucas": "184450cd305110f8947a0626ec02f6002237d98ed78e2cc52040fb776fe257d7",
-    "CurrencyFrameworkVisuals_1000_P.utoc": "6aa65c5e0c7901955963e61ad9ada5df04d6fd56d4bcdeb2d52ba3d094028fe5"
+    "CurrencyFrameworkVisuals_1000_P.ucas": "98bfe0e9d163d79d160f0c1d987e041e9f3dd64b0301b33bfd58ef54910b1f55",
+    "CurrencyFrameworkVisuals_1000_P.utoc": "6e10c97758be1c23d70c5e0740ff8349042a0d33b9db98d91e3a8d1d48a8af13"
   },
   "native_visual_chunk_sha256": {
     "chunks/007b0ccd37b7caa600000001": "f20140a7468402bb724991d441fbf8a0fa9f78ea27b14fa065c808d34a023fc1",
@@ -978,15 +978,15 @@
     "chunks/fe89dec08fde653a00000001": "39ffb520dca9b53e89b29f8fddb6fd177ea009af15717a459455c6f6c8906291",
     "chunks/fe89dec08fde653a00000002": "6856ca912eaaacb78aae7d1ccb4c0abf2f31755d113b86c7181ad260260e314c"
   },
-  "previous_public_release": "v1.20.1-beta",
+  "previous_public_release": "v2.0.0-beta",
   "pile_capacity_limit": 64,
   "pile_reserve_mode": "runtime-library",
-  "release_archive_sha256": "346128c991477cd065bd4e808afa3496a1d7857e01929af8aac0cb17ff76754e",
-  "release_exe_sha256": "39565701076f4c1700c0eec3022f3881af5ce99a6c61ed45ec4e6a103e2a52db",
-  "app_exe_sha256": "39565701076f4c1700c0eec3022f3881af5ce99a6c61ed45ec4e6a103e2a52db",
-  "release_archive_bytes": 33804707,
-  "release_exe_bytes": 15151616,
-  "release_core_sha256": "76d58abe1acda7be28823884394d9766475846c5b4a4661e6a66e925abbf1ab0",
+  "release_archive_sha256": "82c14d5f96693b165951a3c2c3f20205c96e3dbc9225d855fc9b077acc26d356",
+  "release_exe_sha256": "57fb78131800ec4a4d7a7eb76dc823347d0af1f202609dc29098d7b697648524",
+  "app_exe_sha256": "57fb78131800ec4a4d7a7eb76dc823347d0af1f202609dc29098d7b697648524",
+  "release_archive_bytes": 33824794,
+  "release_exe_bytes": 15291904,
+  "release_core_sha256": "59c0408f44594867ed6d20a8b625dfb82c31bd5631c34670afb0b1c3f6c0d84d",
   "compiled_as_development_snapshot": true,
   "pile_library_step": 4,
   "pile_library_maximum": 128,
@@ -996,5 +996,6 @@
   "coin_authoring_limit": 96,
   "modular_core": true,
   "modular_core_archive": "CurrencyFramework-Core-0.14.0-beta.zip",
-  "modular_core_archive_sha256": "02a2b8b022809604c34087ed261a4364a60ee5bdc9cd55b7a8632cffe5cd5e50"
+  "modular_core_archive_sha256": "19635ebcdd2dac963aea7ff145fe1bd01b443dbbf9432511ae214a156ea4b64a",
+  "game_zip_root": "CashCleanerSimulator/"
 }

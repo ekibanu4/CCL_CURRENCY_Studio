@@ -1,6 +1,7 @@
-# Validation — Currency Studio2.0 Beta
+# Validation — Currency Studio2.0.1 Beta
 
-See validation-summary.json for source, compiled modular/legacy, migration rollback
-and96/97 boundary checks. NEXUS_REVIEW.md describes two isolated full-mod game
-launches and limits of the checks. No full gameplay suite or96-design GPU stress
-was run. The real installation and saves were unchanged.
+See validation-summary.json for focused source, compiled EXE and wrapped/flat
+ZIP/Folder export/import/install checks. All ten existing packs plus Core pass
+payload equality, manifests/native containers and dummy deployment. Runtime Lua
+and native pile chunks match2.0.0. No new game launch or Vortex UI deployment
+was performed; real game files/saves were unchanged. See NEXUS_REVIEW.md.

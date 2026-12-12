@@ -2,7 +2,10 @@
 
 Теперь мод состоит из общего движка Core и отдельных паков валют.
 Игроку нужны UE4SS, CurrencyFramework-Core-0.14.0-beta.zip и выбранные Project Pack ZIP.
-При закрытой игре распакуйте Core и паки в CashCleanerSimulator рядом с Binaries/Content.
+В ZIP из Studio2.0.1 сверху находится CashCleanerSimulator/. Через Vortex
+устанавливайте весь архив. Вручную распаковывайте в Cash Cleaner Simulator —
+родительскую папку CashCleanerSimulator. Не создавайте вложенную папку
+CashCleanerSimulator/CashCleanerSimulator. Studio2.0.1 читает старые и новые ZIP.
 Сам Core валют не добавляет. Studio нужна для редактирования и сборки.
 
 Новый пакет: New package → валюты и картинки → Package contents → сохранить JSON

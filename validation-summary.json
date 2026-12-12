@@ -1,5 +1,5 @@
 {
-  "version": "2.0.0-beta",
+  "version": "2.0.1-beta",
   "runtime_version": "0.14.0-beta",
   "validation_date": "2026-12-12",
   "distribution_mode": "standalone",
@@ -24,27 +24,26 @@
     "modular_folder_and_zip": true,
     "modular_compiled_install": true,
     "modular_native_identity": true,
-    "core_budget_96": true
+    "core_budget_96": true,
+    "vortex_game_root_wrapper": true
   },
-  "modular_workflow": "PASS",
-  "authoring_limits_96_97": "PASS",
-  "rollback_failure_and_retry": "PASS",
-  "native_game_launches": [
-    {
-      "result": "PASS",
-      "enabled_mods": 39,
-      "loaded_projects": 2,
-      "exit_code": 0
-    },
-    {
-      "result": "PASS",
-      "enabled_mods": 39,
-      "loaded_projects": 2,
-      "exit_code": 0
-    }
-  ],
-  "native_runtime_matches_tested_snapshot": true,
-  "native_pile_chunks_match_previously_tested_library": true,
+  "zip_layout_tests": {
+    "result": "PASS",
+    "wrapped_core_and_project_exports": true,
+    "core_reuse": true,
+    "legacy_flat_read": true,
+    "wrapped_zip_and_folder_open": true,
+    "internal_editor_bases_unchanged": true,
+    "mixed_flat_wrapped_dummy_install": true,
+    "no_duplicate_game_root": true,
+    "unsafe_mixed_duplicate_paths_rejected": true,
+    "game_modified": false
+  },
+  "all_ten_currency_packs_payloads_unchanged": true,
+  "all_ten_currency_packs_dummy_install": "PASS",
+  "runtime_and_native_pile_chunks_unchanged_since": "2.0.0-beta",
+  "new_native_game_launches": 0,
+  "vortex_ui_deployment_tested": false,
   "real_installation_and_saves_unchanged": true,
   "full_game_suite_run": false,
   "whole_exe_byte_reproducibility_claimed": false

@@ -6,7 +6,7 @@ import subprocess
 import tempfile
 import zipfile
 from uuid import uuid4
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 import builder
 import frame_assets
@@ -20,6 +20,7 @@ from studio_version import VERSION, RUNTIME_VERSION, PILE_CAPACITY, COIN_CAPACIT
 NATIVE = 'Content/Paks/~mods/'
 MOD = builder.MOD + '/'
 CORE_ZIP = 'CurrencyFramework-Core.zip'
+GAME_ROOT = 'CashCleanerSimulator/'
 CORE_CONFIG = MOD + 'project-config.lua'
 CORE_KIND = 'currency-framework-core'
 PROJECT_KIND = 'currency-framework-project'
@@ -59,16 +60,33 @@ def file_records(payload):
     ]
 
 
-def _write_zip(destination, payload, metadata_name, metadata):
+def archive_paths(archive):
+    """Map game-relative names to ZIP names; accept old flat and new wrapped ZIPs."""
+    files = [entry.filename for entry in archive.infolist() if not entry.is_dir()]
+    seen = set()
+    for name in files:
+        path = PurePosixPath(name)
+        if (path.is_absolute() or '..' in path.parts or path.as_posix() != name
+                or '\\' in name or ':' in name or name.casefold() in seen):
+            raise DataError('Unsafe or duplicate package path.')
+        seen.add(name.casefold())
+    wrapped = any(name.startswith(GAME_ROOT) for name in files)
+    if wrapped and not all(name.startswith(GAME_ROOT) for name in files):
+        raise DataError('Do not mix files inside and outside CashCleanerSimulator in one ZIP.')
+    return {(name[len(GAME_ROOT):] if wrapped else name): name for name in files}
+
+
+def _write_zip(destination, payload, metadata_name, metadata, *, game_root=False):
     destination = Path(destination).resolve()
     destination.parent.mkdir(parents=True, exist_ok=True)
     metadata['files'] = file_records(payload)
+    prefix = GAME_ROOT if game_root else ''
     with tempfile.TemporaryDirectory(dir=destination.parent) as temp:
         pending = Path(temp) / destination.name
         with zipfile.ZipFile(pending, 'w', zipfile.ZIP_DEFLATED) as archive:
             for name, raw in sorted(payload.items()):
-                archive.writestr(name, raw)
-            archive.writestr(metadata_name, json.dumps(metadata, indent=2) + '\n')
+                archive.writestr(prefix + name, raw)
+            archive.writestr(prefix + metadata_name, json.dumps(metadata, indent=2) + '\n')
         with zipfile.ZipFile(pending) as archive:
             if archive.testzip():
                 raise DataError('Modular ZIP integrity check failed.')
@@ -117,16 +135,17 @@ def export_core(destination, progress=lambda _: None, *, reuse_current=False):
     if reuse_current and destination.is_file():
         try:
             with zipfile.ZipFile(destination) as archive:
-                names = archive.namelist()
+                names = archive_paths(archive)
                 if (len(names) == len(payload) + 1 and set(names) == {*payload, package_io.MANIFEST}
-                        and json.loads(archive.read(package_io.MANIFEST)) == {**metadata, 'files': file_records(payload)}
-                        and all(archive.read(name) == raw for name, raw in payload.items())):
+                        and all(stored.startswith(GAME_ROOT) for stored in names.values())
+                        and json.loads(archive.read(names[package_io.MANIFEST])) == {**metadata, 'files': file_records(payload)}
+                        and all(archive.read(names[name]) == raw for name, raw in payload.items())):
                     progress('Core ZIP is current')
                     return destination
         except (OSError, ValueError, KeyError, RuntimeError, zipfile.BadZipFile):
             pass
     progress('Building the Core ZIP')
-    return _write_zip(destination, payload, package_io.MANIFEST, metadata)
+    return _write_zip(destination, payload, package_io.MANIFEST, metadata, game_root=True)
 
 
 def build_modular(project, base, output, package_name, progress=lambda _: None, *, output_format='ZIP'):
@@ -251,4 +270,4 @@ def export_project(source, destination, identifier, progress=lambda _: None, *, 
         virtual_path = f'CashCleanerSimulator/Config/Tags/{namespace}.ini'
         payload[NATIVE + pak_name] = _tag_pak(repak, work, pak_name, virtual_path, owned)
     return _write_zip(destination, payload, root + 'project-manifest.json',
-                      {'kind': PROJECT_KIND, 'schema_version': 1, 'id': identifier, 'name': display_name})
+                      {'kind': PROJECT_KIND, 'schema_version': 1, 'id': identifier, 'name': display_name}, game_root=True)

@@ -9,6 +9,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'Source/AuthorTools/Studio'))
 from build_tools import tool
+from modular_exports import archive_paths
 
 
 def main():
@@ -23,11 +24,12 @@ def main():
                 assert len(files) == len(archive.namelist())
                 assert not seen.intersection(files), seen.intersection(files)
                 seen.update(files)
-                manifest, = (name for name in files if name.endswith('-manifest.json'))
-                rows = json.loads(archive.read(manifest))['files']
-                assert files - {manifest} == {row['path'] for row in rows}
+                mapping = archive_paths(archive)
+                manifest, = (name for name in mapping if name.endswith('-manifest.json'))
+                rows = json.loads(archive.read(mapping[manifest]))['files']
+                assert set(mapping) - {manifest} == {row['path'] for row in rows}
                 for row in rows:
-                    assert hashlib.sha256(archive.read(row['path'])).hexdigest() == row['sha256']
+                    assert hashlib.sha256(archive.read(mapping[row['path']])).hexdigest() == row['sha256']
                 assert any('/Scripts/' in name for name in files) == (index == 0)
                 assert any('/CurrencyPacks/' in name for name in files) == (index != 0)
                 archive.extractall(work / 'Game')

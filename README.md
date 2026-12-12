@@ -3,18 +3,20 @@
 Visual currency editor and Currency Framework runtime for **Cash Cleaner Simulator**.
 Created by **Crazy Metal with Codex/GPT**.
 
-[Download 2.0.0 Beta](https://github.com/ekibanu4/CCL_CURRENCY_Studio/releases/tag/v2.0.0-beta)
+[Download 2.0.1 Beta](https://github.com/ekibanu4/CCL_CURRENCY_Studio/releases/tag/v2.0.1-beta)
 
 | Download | Purpose |
 | --- | --- |
-| CurrencyStudio-2.0.0-beta-Standalone.zip | Ready-to-run Windows editor; no Python needed |
+| CurrencyStudio-2.0.1-beta-Standalone.zip | Ready-to-run Windows editor; no Python needed |
 | CurrencyFramework-Core-0.14.0-beta.zip | Shared game engine; requires UE4SS and Project Packs |
 | Your chosen Project Pack ZIPs | Currencies, artwork, quests and frames; created in Studio |
-| CurrencyStudio-2.0.0-beta-Source.zip | Source and build instructions for review |
+| CurrencyStudio-2.0.1-beta-Source.zip | Source and build instructions for review |
 
 Core alone adds no currencies. Players install **UE4SS + Core + selected Project Packs**;
-the editor is needed only to create/edit them. Close the game, extract Core and pack
-ZIPs into **CashCleanerSimulator**, where `Binaries` and `Content` live. For an
+the editor is needed only to create/edit them. New Core/Project ZIPs start with
+**CashCleanerSimulator/** for Vortex. For manual installation, close the game and
+extract into **Cash Cleaner Simulator**, the parent of the existing
+CashCleanerSimulator directory. Studio Settings still selects the inner game folder. For an
 existing 1.x combined mod use **Migrate combined...**, rather than manually overlaying.
 
 ## Create a pack
@@ -68,7 +70,7 @@ caches are not part of this repository.
 [NEXUS_REVIEW.md](NEXUS_REVIEW.md) documents the submitted artifact, its hashes
 and file/process behavior. [VALIDATION.md](VALIDATION.md) and
 [validation-summary.json](validation-summary.json) record the checks performed.
-Tag `v2.0.0-beta` identifies the release source snapshot.
+Tag `v2.0.1-beta` identifies the release source snapshot.
 [release-provenance.json](release-provenance.json) binds source and resource inputs
 to that release by SHA-256. Earlier releases retain their original tags.
 
@@ -135,11 +137,11 @@ modified by resource preparation or application compilation.
 ```
 
 Output: `Build/standalone/CurrencyStudio/CurrencyStudio.exe`. Keep the entire
-`CurrencyStudio` folder together. This is the mode used for release 2.0.0. All libraries
+`CurrencyStudio` folder together. This is the mode used for release 2.0.1. All libraries
 and data remain inspectable. CashStudioData stays inside the distribution,
 beside CurrencyStudio.exe. The core is a directory, not an embedded/nested ZIP.
 
-### Optional onefile build (not the 2.0.0 distribution)
+### Optional onefile build (not the 2.0.1 distribution)
 
 ```powershell
 .\.venv\Scripts\python.exe -B Tools/build.py --tools-dir ThirdParty/bin --mode onefile
@@ -171,7 +173,7 @@ After preparing the resources:
 # After compiling the standalone application:
 .\.venv\Scripts\python.exe -B Tools/test_coin_editor_exe.py
 .\.venv\Scripts\python.exe -B Tools/test_coin_roll_artwork_exe.py
-# Onefile is optional and is not the published 2.0.0 format.
+# Onefile is optional and is not the published 2.0.1 format.
 .\.venv\Scripts\python.exe -B Tools/audit_repository.py
 ```
 
