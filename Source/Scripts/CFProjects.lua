@@ -1,5 +1,5 @@
 local U=require('CFUtil')
-local P={maximum=128}
+local P={maximum=128,authoredMaximum=96}
 local function literal(path)
  local value=assert(loadfile(path,'t',{}))()
  assert(type(value)=='table','Expected a data table in '..path)
@@ -15,8 +15,8 @@ local function settings(root)
  f:close()
  local config=literal(path)
  for _,key in ipairs({'banknotes','coins'})do
-  local n=config[key] or 64
-  assert(math.type(n)=='integer'and n>=0 and n<=P.maximum,'Invalid project limit: '..key)
+  local n=config[key] or P.authoredMaximum
+  assert(math.type(n)=='integer'and n>=0 and n<=P.authoredMaximum,'Invalid project limit: '..key)
   config[key]=n
  end
  local priority={}

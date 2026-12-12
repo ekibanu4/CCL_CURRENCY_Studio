@@ -55,5 +55,20 @@ local duplicate={a=directory.a,b=pack('b',{1},{},'OTHER','a'),c=directory.c}
 logs={}
 rows,loaded=P.select(duplicate,{banknotes=64,coins=64,priority={}},native)
 assert(#rows==1 and loaded[1].id=='c' and #logs==2 and logs[1]:match('folder ID'))
+local originalOpen=io.open
+io.open=function(path,mode)
+ if path=='Settings/project-config.lua'then return {close=function()end}end
+ return originalOpen(path,mode)
+end
+files['Settings/project-config.lua']={priority={}}
+local config=P.settings('Settings');assert(config.banknotes==96 and config.coins==96)
+files['Settings/project-config.lua']={banknotes=96,coins=96,priority={}}
+assert(P.settings('Settings').banknotes==96)
+files['Settings/project-config.lua']={banknotes=97,coins=96,priority={}}
+assert(not pcall(P.settings,'Settings'))
+files['Settings/project-config.lua']={banknotes=96,coins=97,priority={}}
+assert(not pcall(P.settings,'Settings'))
+assert(P.maximum==128 and P.authoredMaximum==96)
+io.open=originalOpen
 loadfile=originalLoadfile
 print('CF_PROJECT_PACKS_PASS empty discovery, priority, both budgets, native headroom and duplicate currency')

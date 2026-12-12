@@ -115,7 +115,7 @@ current project and lets you choose which version to keep on a conflict.
 
 Core starts with no added currencies. Use **Core settings…** to change the
 shared budgets and choose which packs load first. The defaults
-are 64 distinct banknote identities and 64 coin designs across the installed
+are 96 distinct banknote identities and 96 coin designs across the installed
 packs. Regular and collectible notes of the same denomination share one
 identity. The complete game palettes have a separate 128-position limit per
 type, including base-game money and entries already visible from other mods.

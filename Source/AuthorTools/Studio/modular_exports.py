@@ -15,7 +15,7 @@ import pile_assets
 import story_assets
 from build_tools import core_template, runtime_scripts, tool
 from currency_data import DataError, quote
-from studio_version import VERSION
+from studio_version import VERSION, PILE_CAPACITY, COIN_CAPACITY
 
 NATIVE = 'Content/Paks/~mods/'
 MOD = builder.MOD + '/'
@@ -23,10 +23,10 @@ CORE_ZIP = 'CurrencyFramework-Core.zip'
 CORE_CONFIG = MOD + 'project-config.lua'
 CORE_KIND = 'currency-framework-core'
 PROJECT_KIND = 'currency-framework-project'
-CONFIG = """-- Authored banknote and coin identities across all project packs.
+CONFIG = f"""-- Authored banknote and coin identities across all project packs.
 -- The complete palettes also have a 128-entry ceiling, including game money.
 -- List project IDs in priority order; other packs load alphabetically.
-return {banknotes=64, coins=64, priority={}}
+return {{banknotes={PILE_CAPACITY}, coins={COIN_CAPACITY}, priority={{}}}}
 """
 
 

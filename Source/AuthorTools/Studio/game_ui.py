@@ -4,6 +4,7 @@ import tkinter as tk
 from tkinter import ttk,filedialog,messagebox
 from pathlib import Path
 import game_install,modular_game
+from studio_version import PILE_CAPACITY, COIN_CAPACITY
 class GameStudioMixin:
  def setup_game_controls(self):
   self.game_cache=self._workspace();self.last_build=None;self._game_busy=False
@@ -206,7 +207,7 @@ class GameStudioMixin:
   for row,key in enumerate(('banknotes','coins')):
    ttk.Label(dialog,text='Authored '+key).grid(row=row,column=0,sticky='w',padx=12,pady=4)
    budgets[key]=tk.StringVar(value=str(config[key]))
-   ttk.Spinbox(dialog,from_=0,to=128,textvariable=budgets[key],width=6).grid(row=row,column=1,sticky='w')
+   ttk.Spinbox(dialog,from_=0,to=PILE_CAPACITY if key=='banknotes' else COIN_CAPACITY,textvariable=budgets[key],width=6).grid(row=row,column=1,sticky='w')
   ttk.Label(dialog,text='The complete palettes have 128 positions each, including game money and other mods.',
             wraplength=500).grid(row=2,column=0,columnspan=3,sticky='w',padx=12,pady=6)
   ttk.Label(dialog,text='Load first, in this order. Other packs follow by name.').grid(row=3,column=0,columnspan=3,sticky='w',padx=12)

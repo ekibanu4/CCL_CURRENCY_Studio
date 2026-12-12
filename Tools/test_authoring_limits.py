@@ -50,6 +50,19 @@ def main():
  pack=dict(id='Limits',code='LIM',tag='Object.Property.Denomination.LIM',denominations=[dict(value=n,tag=f'Object.Property.Denomination.LIM.{n}')for n in range(1,97)])
  resources=frame_assets.build([pack],run/'Frames',tool('retoc.exe'));assert len(resources)==3 and all(p.is_file()for p in resources)
  report['native_96_note_frame_container']=True
+ import modular_game,modular_exports,game_install
+ dummy=run/'SettingsGame';exe=dummy/'Binaries/Win64/CashCleanerSim-Win64-Shipping.exe';exe.parent.mkdir(parents=True);exe.touch()
+ config=dummy/modular_exports.CORE_CONFIG;config.parent.mkdir(parents=True,exist_ok=True);config.write_text(modular_exports.CONFIG)
+ assert modular_game.read_settings(dummy)=={'banknotes':96,'coins':96,'priority':[]}
+ previous=game_install.require_closed;game_install.require_closed=lambda:None
+ try:
+  modular_game.save_settings(dummy,96,96,[]);before=config.read_bytes()
+  for b,c in [(97,96),(96,97)]:
+   try:modular_game.save_settings(dummy,b,c,[])
+   except DataError:assert config.read_bytes()==before
+   else:raise AssertionError('Core settings accepted97')
+ finally:game_install.require_closed=previous
+ report['modular_core_settings_96_97']=True
  import CurrencyStudio
  app=CurrencyStudio.Studio();errors=[];app.report_callback_exception=lambda t,v,tb:errors.append(str(v))
  try:

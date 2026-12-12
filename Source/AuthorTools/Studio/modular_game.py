@@ -18,6 +18,7 @@ from modular_exports import (CORE_CONFIG, CORE_KIND, MOD, NATIVE, PROJECT_KIND,
                              new_project_id, project_id)
 from builder import TAGPAK, VIRTUAL, read_tags, tag_entries
 from pile_assets import PREFIX as VISUALS
+from studio_version import PILE_CAPACITY, COIN_CAPACITY
 
 PROJECTS = MOD + 'Projects/'
 CORE_NATIVE = {TAGPAK, *(NATIVE + VISUALS + suffix for suffix in ('.pak', '.utoc', '.ucas'))}
@@ -103,17 +104,18 @@ def read_settings(game):
     priority = config.get('priority') or []
     if not isinstance(priority, list) or any(project_id(identifier) != identifier for identifier in priority) or len(set(priority)) != len(priority):
         raise DataError('Invalid Project Pack priority list.')
-    limits = {key: config.get(key, 64) for key in ('banknotes', 'coins')}
-    if any(type(value) != int or not 0 <= value <= 128 for value in limits.values()):
-        raise DataError('Each authored-money budget must be an integer from 0 to 128.')
+    maximums = {'banknotes': PILE_CAPACITY, 'coins': COIN_CAPACITY}
+    limits = {key: config.get(key, maximum) for key, maximum in maximums.items()}
+    if any(type(value) != int or not 0 <= value <= maximums[key] for key, value in limits.items()):
+        raise DataError('Each authored-money budget must be an integer from 0 to 96.')
     return {**limits, 'priority': priority}
 
 
 def save_settings(game, banknotes, coins, priority):
     game = game_install.game_folder(game)
     game_install.require_closed()
-    if any(type(value) != int or not 0 <= value <= 128 for value in (banknotes, coins)):
-        raise DataError('Each authored-money budget must be an integer from 0 to 128.')
+    if any(type(value) != int or not 0 <= value <= maximum for value, maximum in ((banknotes, PILE_CAPACITY), (coins, COIN_CAPACITY))):
+        raise DataError('Each authored-money budget must be an integer from 0 to 96.')
     if any(project_id(identifier) != identifier for identifier in priority) or len(set(priority)) != len(priority):
         raise DataError('Invalid or duplicate Project Pack ID in priority.')
     path = _safe_path(game, CORE_CONFIG)
@@ -441,12 +443,23 @@ def _replace(game, items, previous, cache, progress, operation, message, directo
         game_install.require_closed()
         progress(message)
         removed_directories = []
+        created_directories = set()
+
+        def ensure_parent(directory):
+            current = directory
+            while current != game and not current.exists():
+                if not current.is_relative_to(game):
+                    raise DataError('Installation directory escapes game folder.')
+                created_directories.add(current)
+                current = current.parent
+            directory.mkdir(parents=True, exist_ok=True)
+
         try:
             for name in previous - items.keys():
                 (game / name).unlink()
             for name, data in items.items():
                 target = game / name
-                target.parent.mkdir(parents=True, exist_ok=True)
+                ensure_parent(target.parent)
                 shutil.copy2(stage / name, target)
                 if target.read_bytes() != data:
                     raise DataError(f'Installed file verification failed: {name}')
@@ -463,5 +476,15 @@ def _replace(game, items, previous, cache, progress, operation, message, directo
                     shutil.copy2(backup / name, target)
                 else:
                     target.unlink(missing_ok=True)
+            # Only undo empty directories this transaction created. Pre-existing
+            # directories and unexpected files must survive rollback.
+            for directory in sorted(created_directories, key=lambda path: len(path.parts), reverse=True):
+                try:
+                    directory.rmdir()
+                except FileNotFoundError:
+                    pass
+                except OSError:
+                    if not directory.is_dir() or not any(directory.iterdir()):
+                        raise
             raise
     return {'operation': operation, 'backup': str(backup)}

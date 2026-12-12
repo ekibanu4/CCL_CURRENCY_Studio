@@ -84,7 +84,34 @@ def run(legacy_build, independent_pack):
         assert other.read_bytes() == b'keep'
         game_install.deploy(game, legacy_build, cache)
         assert modular_game.inspect(game)['legacy']
+        # A failed migration must leave no phantom project and be retryable.
+        preserved = game / modular_game.MOD / 'ExistingEmptyFolder'
+        preserved.mkdir()
+        original_files = game_install.installed_files(game)
+        copy2 = modular_game.shutil.copy2
+        injected = [False]
+        def fail_once(source, destination, *args, **kwargs):
+            destination = Path(destination)
+            if not injected[0] and destination.is_relative_to(game) and destination.name.startswith('CurrencyFrameworkProject_'):
+                injected[0] = True
+                raise OSError('Injected migration write failure')
+            return copy2(source, destination, *args, **kwargs)
+        modular_game.shutil.copy2 = fail_once
+        try:
+            try:
+                modular_game.migrate_combined(game, cache)
+            except OSError as error:
+                assert 'Injected' in str(error)
+            else:
+                raise AssertionError('Migration failure was not injected')
+        finally:
+            modular_game.shutil.copy2 = copy2
+        assert injected[0] and game_install.installed_files(game) == original_files
+        state = modular_game.inspect(game)
+        assert state['legacy'] and not state['packs'] and preserved.is_dir(), state
+        # Retry the same operation after rollback; pre-existing empty folders survive.
         migrated = modular_game.migrate_combined(game, cache)
+        assert preserved.is_dir()
         state = modular_game.inspect(game)
         assert state['core'] and not state['legacy'] and len(state['packs'])==1
         assert {row['id'] for row in state['packs'][0]['currencies']}==expected
