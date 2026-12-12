@@ -42,6 +42,8 @@ Limits: **96 banknote identities and 96 coin designs**, with separate complete
 128-position palettes including native money and other mods. Collectible variants
 share their denomination slot. Existing two-renderer pile optimization is retained.
 
+[Wiki: pack creation, deployment and migration](https://github.com/ekibanu4/CCL_CURRENCY_Studio/wiki)
+
 [Full installation, migration and authoring guide](docs/MODULAR-PACKS.md) ·
 [Release notes](RELEASE_NOTES.md) · [Limits](docs/AUTHORING-LIMITS.md)
 
