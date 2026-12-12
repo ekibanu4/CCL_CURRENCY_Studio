@@ -1,6 +1,7 @@
 """Build stable per-currency native collection frames from the vanilla frame seed."""
 import json,re,struct,subprocess
 from native_currencies import frame_values
+from studio_version import PILE_CAPACITY
 from currency_data import DataError,frame_code
 from banknotes import frame_marker
 from pathlib import Path
@@ -44,7 +45,7 @@ def build(packs,work,retoc,progress=lambda text:None,*,custom_regular_frames=(),
  if len({name(p)for p,_ in frames})!=len(frames):raise DataError('Collection frame identity collision')
  for pack,values in frames:
   rare=pack['frame_collectible'];count=len(values)
-  if count>64:raise DataError(f"{pack['code']}: a frame can hold at most 64 denominations")
+  if count>PILE_CAPACITY:raise DataError(f"{pack['code']}: a frame can hold at most {PILE_CAPACITY} denominations")
   for suffix in('.uasset','.uexp'):
    raw=(seed/('Seed'+suffix)).read_bytes()
    if suffix=='.uasset':assert MARKER in raw

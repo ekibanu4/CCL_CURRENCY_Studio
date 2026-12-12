@@ -855,7 +855,7 @@ class Studio(NativeCurrencyMixin,GameStudioMixin,tk.Tk):
         if self.base:
             try:
                 s=composition_summary({'currencies':self.currencies,'base_selection':self.base_selection,'base_edits':self.base_edits},self.base)
-                self.counts.set('In ZIP: '+str(s['total_currencies'])+' currencies · '+str(s['slots'])+'/'+str(pile_capacity(self.base))+' banknote slots · '+str(s['coins'])+'/64 coins  |  Base '+self.base['version'])
+                self.counts.set('In ZIP: '+str(s['total_currencies'])+' currencies · '+str(s['slots'])+'/'+str(pile_capacity(self.base))+' banknote slots · '+str(s['coins'])+'/'+str(coin_data.MAX_COINS)+' coins  |  Base '+self.base['version'])
                 self.update_build_budget(s['slots'])
             except Exception as e:self.counts.set(str(e))
 
@@ -975,7 +975,7 @@ class Studio(NativeCurrencyMixin,GameStudioMixin,tk.Tk):
         except Exception as e:messagebox.showerror('Currency Studio',str(e),parent=self);self.status.set(str(e));return None
 
     def about_text(self):
-        return 'Currency Studio\nVersion '+VERSION+'\n\nCreated by '+CREATOR+'\n\nCurrency authoring and ZIP builder for Cash Cleaner Simulator.\nAutomatic pile reserve: exactly the enabled denomination count, up to 64.\nOrdinary and collectible artwork share the same denomination slot.'
+        return 'Currency Studio\nVersion '+VERSION+'\n\nCreated by '+CREATOR+'\n\nCurrency authoring and ZIP builder for Cash Cleaner Simulator.\nAuthoring limits: '+str(pile_capacity(self.base or {}))+' banknote identities and '+str(coin_data.MAX_COINS)+' coin designs per package.\nComplete bill and coin pile palettes each support up to 128 positions, including game money and other mods.\nOrdinary and collectible artwork share the same denomination slot.'
 
     def about(self):messagebox.showinfo('About Currency Studio',self.about_text(),parent=self)
 

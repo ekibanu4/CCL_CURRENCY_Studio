@@ -47,7 +47,7 @@ def markings(code,value,path=None):
  if path is not None:canvas.save(path)
  return canvas
 def build(packs,work,retoc,progress=lambda t:None):
- if sum(len(p.get('coins',[]))for p in packs)>64:raise DataError('A package supports at most64 authored coin designs.')
+ if sum(len(p.get('coins',[]))for p in packs)>coin_data.MAX_COINS:raise DataError(f'A package supports at most {coin_data.MAX_COINS} authored coin designs.')
  return [] # Complete native coin palette selects a shared template at startup.
 
 def import_sources(pack,package,mod,cache):

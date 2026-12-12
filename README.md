@@ -1,5 +1,7 @@
 # Currency Studio
 
+Unreleased source change: authoring limits are now 96 banknote identities and 96 coin designs. See [limits and validation](docs/AUTHORING-LIMITS.md). Published 1.20.1 downloads retain their previous limits until the next build.
+
 Version 1.20.1 Beta adds per-denomination scanner icon colors, shared settings
 for regular/collectible notes, and early validation. See
 [scanner settings](docs/SCANNER-COLORS.md) and [release notes](RELEASE_NOTES.md).
@@ -59,7 +61,7 @@ The two-renderer pile optimization from 1.20.0 is retained. See
 - Shows installed currencies, deploys complete packages and cleans the framework,
   with backups and rollback. Game installation is explicitly selected in Settings.
 
-The embedded Currency Framework core is **0.13.0-alpha**. A shared library selects independent bill/coin pile templates once at startup, rounded to a multiple of four up to 128 registered positions. Authoring limits remain 64 banknote identities and 64 coin designs per package. Collectible variants share their denomination slot.
+The embedded Currency Framework core is **0.13.0-alpha**. A shared library selects independent bill/coin pile templates once at startup, rounded to a multiple of four up to 128 registered positions. Authoring limits are 96 banknote identities and 96 coin designs per package. The remaining 32 positions in each 128-position palette are shared by native money and other mods; with 14 vanilla banknotes, 18 positions remain for other additional banknotes when all 96 authored slots are used. Collectible variants share their denomination slot.
 Unchanged native notes do not consume those slots. Additional denominations of
 stock currencies remain in their existing T3 currency. Project artwork takes
 priority for the same value. Generated frames include the stock set plus

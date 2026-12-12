@@ -16,7 +16,7 @@ def estimate(slots):
     if reference in MEASURED_MS:
         ms = MEASURED_MS[reference]
     else:
-        lower, upper = (8, 16) if reference < 16 else (16, 64)
+        lower, upper = (8, 16) if reference < 16 else (16, 64) if reference < 64 else (64, 128)
         fraction = (reference-lower)/(upper-lower)
         ms = MEASURED_MS[lower] + fraction*(MEASURED_MS[upper]-MEASURED_MS[lower])
     fps = 1000/ms

@@ -83,7 +83,7 @@ function C.install(world)
   assert(d.value>=0 and d.sub_value>=0 and d.sub_value<100 and d.minor_units==d.value*100+d.sub_value,'Invalid coin amount')
   C.order[#C.order+1]=d;C.byTag[d.tag:lower()]=d
  end end
- assert(#C.order<=64,'Coin design limit exceeded')
+ assert(#C.order<=96,'Coin design limit exceeded (maximum96 authored designs)')
  A.hook(prefix..'GetDenominations',function(_,w,bills,coins,rare)
   local map=U.unwrap(coins)
   if active then for _,d in ipairs(C.order)do map:Add(U.tag(d.tag),{currency=U.tag(d.pack.tag),Value={Value=d.value,SubValue=d.sub_value}})end end

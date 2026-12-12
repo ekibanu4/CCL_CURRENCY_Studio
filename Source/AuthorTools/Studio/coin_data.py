@@ -3,7 +3,8 @@ from decimal import Decimal
 from pathlib import Path
 from currency_data import DataError,safe_relative
 import coin_artwork,scanner_colors
-MAX_COINS=64
+from studio_version import COIN_CAPACITY
+MAX_COINS=COIN_CAPACITY
 def key(coin):return str(minor(coin))
 
 def selected(rows,choice=None):
@@ -32,7 +33,7 @@ def tag(code,coin,root=None):
  return(root or 'Object.Property.Denomination.'+code)+'.'+suffix
 def validate(rows,code,runtime=False,root=None):
  if rows=={}:rows=[]
- if not isinstance(rows,list)or len(rows)>MAX_COINS:raise DataError('A currency can include at most64 coin designs.')
+ if not isinstance(rows,list)or len(rows)>MAX_COINS:raise DataError(f'A currency can include at most {MAX_COINS} coin designs.')
  seen=set()
  for c in rows:
   if not isinstance(c,dict):raise DataError('Invalid coin data.')

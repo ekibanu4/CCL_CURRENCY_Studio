@@ -185,7 +185,7 @@ def validate_project(project,base):
             if note.get('keep_native_uv')and(not included[id].get('native')or note['value']not in native_currencies.CATALOG[included[id]['code']]['values']):raise DataError('Native UV can only be kept for existing game banknotes')
             validate_art(note)
     if not summary['slots']and not summary['coins']:raise DataError('Include at least one banknote or coin.')
-    if summary['coins']>coin_data.MAX_COINS:raise DataError('A package supports at most64 authored coin designs.')
+    if summary['coins']>coin_data.MAX_COINS:raise DataError(f'A package supports at most {coin_data.MAX_COINS} authored coin designs.')
     choices=project.get('story_quests',{})
     if not isinstance(choices,dict):raise DataError('Invalid story quest settings')
     known={p['id']for p in base['packs']}|{p.get('id','')for p in project.get('currencies',[])}
