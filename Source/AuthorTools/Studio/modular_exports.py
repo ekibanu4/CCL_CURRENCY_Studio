@@ -15,7 +15,7 @@ import pile_assets
 import story_assets
 from build_tools import core_template, runtime_scripts, tool
 from currency_data import DataError, quote
-from studio_version import VERSION, PILE_CAPACITY, COIN_CAPACITY
+from studio_version import VERSION, RUNTIME_VERSION, PILE_CAPACITY, COIN_CAPACITY
 
 NATIVE = 'Content/Paks/~mods/'
 MOD = builder.MOD + '/'
@@ -112,7 +112,7 @@ def _core_payload():
 
 def export_core(destination, progress=lambda _: None, *, reuse_current=False):
     payload = _core_payload()
-    metadata = {'kind': CORE_KIND, 'schema_version': 1, 'studio_version': VERSION}
+    metadata = {'kind': CORE_KIND, 'schema_version': 1, 'studio_version': VERSION, 'runtime_version': RUNTIME_VERSION}
     destination = Path(destination).resolve()
     if reuse_current and destination.is_file():
         try:

@@ -1,127 +1,62 @@
-# Currency Studio
-
-Unreleased source change: authoring limits are now 96 banknote identities and 96 coin designs. See [limits and validation](docs/AUTHORING-LIMITS.md). Published 1.20.1 downloads retain their previous limits until the next build.
-
-Version 1.20.1 Beta adds per-denomination scanner icon colors, shared settings
-for regular/collectible notes, and early validation. See
-[scanner settings](docs/SCANNER-COLORS.md) and [release notes](RELEASE_NOTES.md).
+# Currency Studio 2.0 Beta
 
 Visual currency editor and Currency Framework runtime for **Cash Cleaner Simulator**.
 Created by **Crazy Metal with Codex/GPT**.
 
-**Current version: 1.20.0 Beta вЂ” Windows x64 standalone folder.**
+[Download 2.0.0 Beta](https://github.com/ekibanu4/CCL_CURRENCY_Studio/releases/tag/v2.0.0-beta)
 
-[Download the Beta](https://github.com/ekibanu4/CCL_CURRENCY_Studio/releases/tag/v1.20.1-beta)
-and choose **CurrencyStudio-1.20.1-beta-Standalone.zip** under Assets.
-The automatically generated **Source code** archives are for building the program,
-not for running it. Python is not required for the ready-to-use release.
+| Download | Purpose |
+| --- | --- |
+| CurrencyStudio-2.0.0-beta-Standalone.zip | Ready-to-run Windows editor; no Python needed |
+| CurrencyFramework-Core-0.14.0-beta.zip | Shared game engine; requires UE4SS and Project Packs |
+| Your chosen Project Pack ZIPs | Currencies, artwork, quests and frames; created in Studio |
+| CurrencyStudio-2.0.0-beta-Source.zip | Source and build instructions for review |
 
-Extract the complete folder, then run the top-level **CurrencyStudio.exe**.
-This is the actual editor, with one application process and no launcher or second
-editor EXE. The runtime is distributed as ordinary files, with no self-extraction
-at startup or nested core ZIP. Keep the complete folder together:
+Core alone adds no currencies. Players install **UE4SS + Core + selected Project Packs**;
+the editor is needed only to create/edit them. Close the game, extract Core and pack
+ZIPs into **CashCleanerSimulator**, where `Binaries` and `Content` live. For an
+existing 1.x combined mod use **Migrate combined...**, rather than manually overlaying.
+
+## Create a pack
+
+1. Extract the complete Standalone ZIP to a new writable folder. Run its one
+   top-level **CurrencyStudio.exe** and keep all DLLs/data together.
+2. Choose **New package**, add currencies/denominations and Front/Back/UV pictures,
+   or coin shapes, artwork, optional relief and roll wrappers.
+3. Configure story/random quests, T3 support, ribbons and collection frames.
+   USD/EUR/GBP/JPY can be edited without duplicate currency entries.
+4. Review inclusion checkboxes in **Package contents** and save the project with
+   its `.assets` folder. Project IDs remain stable when renaming the package.
+5. Select **ZIP**, **Folder**, or **Both** and press **Build**. Output includes
+   **CurrencyFramework-Core.zip** and the named Project Pack.
+6. Select the game folder in Settings and install both on a fresh installation,
+   or distribute the Project Pack with a link to Core and UE4SS.
+
+Open legacy ZIPs/folders, edit individual installed packs, combine all installed
+packs into one workspace, or **Import ZIPs...** offline. Installation includes
+conflict checks, backups and rollback. Core settings control load priority/budgets.
+
+Limits: **96 banknote identities and 96 coin designs**, with separate complete
+128-position palettes including native money and other mods. Collectible variants
+share their denomination slot. Existing two-renderer pile optimization is retained.
+
+[Full installation, migration and authoring guide](docs/MODULAR-PACKS.md) ·
+[Release notes](RELEASE_NOTES.md) · [Limits](docs/AUTHORING-LIMITS.md)
+
+## Application folder
 
 ```text
 CurrencyStudio/
-  CurrencyStudio.exe        Main application
-  *.dll                     Native dependencies
-  Documents/                Instructions and third-party notices
+  CurrencyStudio.exe
+  *.dll
+  Documents/
   CashStudioData/
-    App/                    Modules, resources and bundled tools
-    ...                     Settings, projects, temporary files and backups
+    App/
 ```
 
-Settings and working files stay in **CashStudioData** beside the EXE. To migrate
-an older installation, keep its **CacheStudioFiles** folder beside the new EXE on
-first start. Existing destination files are kept and the old folder is not deleted.
-Use a fresh folder for the new release rather than mixing different distributions.
-
-Public beta: bugs may occur. Back up your game saves.
-
-## Changes in 1.20.1 Beta
-
-- Scanner background/border controls for banknotes and coins.
-- Shared regular/collectible colors for the same denomination.
-- Separate bill/coin rows and consistent scanner ordering.
-- Invalid colors rejected before a build creates output.
-
-The two-renderer pile optimization from 1.20.0 is retained. See
-[RELEASE_NOTES.md](RELEASE_NOTES.md) for upgrade instructions.
-
-## What it does
-
-- Creates currencies, denominations, normal/UV banknote atlases and ribbon settings.
-- Adds monetary coins, optional Front/Back relief, native shapes, piles and rolls; drawing templates are included.
-- Changes existing USD/EUR/GBP/JPY artwork and adds denominations inside those
-  currencies, preserving their identity and avoiding duplicate T3 currency entries.
-- Can keep the original UV artwork on existing game notes or use supplied UV images.
-- Integrates custom currencies with random jobs, optional authored story quests, custom clients/phone conversations and T3 counters.
-- Generates full-set regular frames and separate collectible frames when collectible notes are included. Optional custom artwork and shared multi-currency frame sets are available in **Collection Frame**.
-- Opens existing folders/ZIPs, builds a mod folder and optionally exports a ZIP.
-- Shows installed currencies, deploys complete packages and cleans the framework,
-  with backups and rollback. Game installation is explicitly selected in Settings.
-
-The embedded Currency Framework core is **0.13.0-alpha**. A shared library selects independent bill/coin pile templates once at startup, rounded to a multiple of four up to 128 registered positions. Authoring limits are 96 banknote identities and 96 coin designs per package. The remaining 32 positions in each 128-position palette are shared by native money and other mods; with 14 vanilla banknotes, 18 positions remain for other additional banknotes when all 96 authored slots are used. Collectible variants share their denomination slot.
-Unchanged native notes do not consume those slots. Additional denominations of
-stock currencies remain in their existing T3 currency. Project artwork takes
-priority for the same value. Generated frames include the stock set plus
-denominations authored in the project.
-
-## Quick use
-
-1. Select the game folder in **Settings**.
-2. Create a currency (optionally set **Series** before publishing) or use **Game installation в†’ Open installed mod**.
-   For stock currencies, choose **Edit game currency... в†’ USD/EUR/GBP/JPY**.
-   Use **Game banknote в†’ Replace images** for an existing note, or **+ Banknote**
-   for an additional denomination or a collectible variant. Enable **Collectible**
-   to create the rare version of a value; leave it off for its regular version. Other stock notes remain unchanged.
-3. For coins, open **Coins**, choose a shape and Front/Back/Rim pictures; optional
-   Height Front/Back adds relief. Scroll to **Roll wrappers (optional)** for custom
-   perfect/mixed wrappers and saveable drawing templates. For banknotes, add denominations and Front/Back/UV Front/UV Back images (1008Г—430 recommended).
-   Optionally add a grayscale ribbon mask (341Г—114 recommended) and choose its color.
-   In **Quests**, enable story chapters and edit/randomize their amounts, types,
-   levels, incoming delivery containers and required return containers.
-4. **Build folder**, then install the folder or enable automatic installation.
-5. Export ZIP separately if required. Close the game before installation/cleaning.
-
-## Core and Project Packs (development)
-
-In the development editor, **Build** outputs Core and the Project Pack as ZIPs,
-folders, or both. A Project Pack ZIP uses the package name as its filename.
-New projects receive a GUID that stays with the saved project when its name changes.
-Open an installed pack to update its identity or use **New package** to start
-with a new GUID. The author CLI can also convert a combined ZIP or folder.
-
-```powershell
-python Tools/export_modular_packs.py core CurrencyFramework-Core.zip
-python Tools/export_modular_packs.py project MyStudioBuild.zip MyProjectPack.zip
-```
-
-With the game closed, use **Migrate combined…** in **Game installation** to
-convert an installed combined mod to Core and one Project Pack with a backup.
-For a manual installation with UE4SS installed, extract Core once and each Project Pack into
-the same `CashCleanerSimulator` directory that contains `Binaries` and `Content`.
-Players only need UE4SS, Core and their chosen Project Pack ZIPs. Keep each
-currency identity in one installed pack. Projects built against a common base
-should omit duplicate currencies and their assets before export. The development
-editor's **Game installation** tab shows inventory and the last game startup
-result. Use **Install ZIPs…**, **Install folder…**, or **Install latest build**.
-Studio checks for shared currency folder IDs and tags before installation and
-offers to replace the conflicting installed packs with a backup. Core declines
-registration for conflicting packs dropped into the game manually.
-Use **Open selected pack**, **Open all packs**, or **Open combined…** to edit a
-working copy. **Import ZIPs…** adds combined ZIPs and Project Pack ZIPs to the
-current project and lets you choose which version to keep on a conflict.
-
-Core starts with no added currencies. Use **Core settings…** to change the
-shared budgets and choose which packs load first. The defaults
-are 96 distinct banknote identities and 96 coin designs across the installed
-packs. Regular and collectible notes of the same denomination share one
-identity. The complete game palettes have a separate 128-position limit per
-type, including base-game money and entries already visible from other mods.
-Unlisted packs follow in alphabetical order by name. If a pack would exceed a
-limit, Core logs it as `PROJECT_SKIPPED` and checks the next pack. Registered packs log
-`PROJECT_LOADED` in the UE4SS console and log.
+One real main EXE, ordinary DLL/data files, no startup self-extraction or nested
+core ZIP. Settings, projects, temporary files and backups stay in CashStudioData.
+Keep the complete folder together. Public beta: back up your saves.
 
 ## Source and review information
 
@@ -133,7 +68,7 @@ caches are not part of this repository.
 [NEXUS_REVIEW.md](NEXUS_REVIEW.md) documents the submitted artifact, its hashes
 and file/process behavior. [VALIDATION.md](VALIDATION.md) and
 [validation-summary.json](validation-summary.json) record the checks performed.
-Tag `v1.20.1-beta` identifies the release source snapshot.
+Tag `v2.0.0-beta` identifies the release source snapshot.
 [release-provenance.json](release-provenance.json) binds source and resource inputs
 to that release by SHA-256. Earlier releases retain their original tags.
 
@@ -200,11 +135,11 @@ modified by resource preparation or application compilation.
 ```
 
 Output: `Build/standalone/CurrencyStudio/CurrencyStudio.exe`. Keep the entire
-`CurrencyStudio` folder together. This is the mode used for release 1.20.0. All libraries
+`CurrencyStudio` folder together. This is the mode used for release 2.0.0. All libraries
 and data remain inspectable. CashStudioData stays inside the distribution,
 beside CurrencyStudio.exe. The core is a directory, not an embedded/nested ZIP.
 
-### Optional onefile build (not the 1.20.0 distribution)
+### Optional onefile build (not the 2.0.0 distribution)
 
 ```powershell
 .\.venv\Scripts\python.exe -B Tools/build.py --tools-dir ThirdParty/bin --mode onefile
@@ -236,7 +171,7 @@ After preparing the resources:
 # After compiling the standalone application:
 .\.venv\Scripts\python.exe -B Tools/test_coin_editor_exe.py
 .\.venv\Scripts\python.exe -B Tools/test_coin_roll_artwork_exe.py
-# Onefile is optional and is not the published 1.20.0 format.
+# Onefile is optional and is not the published 2.0.0 format.
 .\.venv\Scripts\python.exe -B Tools/audit_repository.py
 ```
 

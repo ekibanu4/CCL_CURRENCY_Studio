@@ -373,7 +373,7 @@ class Studio(NativeCurrencyMixin,GameStudioMixin,tk.Tk):
         self.reserve_title=tk.StringVar();self.reserve_reference=tk.StringVar()
         title=ttk.Label(self.reserve_card,textvariable=self.reserve_title,font=('Segoe UI Semibold',11),wraplength=400);title.pack(anchor='w',fill='x')
         reference=ttk.Label(self.reserve_card,textvariable=self.reserve_reference,wraplength=400);reference.pack(anchor='w',fill='x',pady=(7,8))
-        guide=ttk.Label(self.reserve_card,text='Measured: 8 slots → 113 FPS · 16 → 96 · 64 → 50.\n16 piles × 30,000 bills, 8 active denominations.\nStress-test guide only; actual gameplay FPS varies.',style='Muted.TLabel',wraplength=400);guide.pack(anchor='w',fill='x')
+        guide=ttk.Label(self.reserve_card,text='Historical renderer-per-design test: 8 slots → 113 FPS · 16 → 96 · 64 → 50.\n16 piles × 30,000 bills, 8 active denominations.\nNot a prediction for the current two-renderer library; actual FPS varies.',style='Muted.TLabel',wraplength=400);guide.pack(anchor='w',fill='x')
         ttk.Button(self.reserve_card,text='Benchmark details',command=self.show_pile_benchmark,style='Compact.TButton').pack(anchor='w',pady=(10,0))
         def resize_budget(event):
             for label in(title,reference,guide):label.configure(wraplength=max(200,event.width-32))

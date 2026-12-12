@@ -33,8 +33,8 @@ def prepare(tools):
  for file in(ROOT/'Source/Scripts').glob('*.lua'):payload[MOD+'/Scripts/'+file.name]=file.read_bytes()
  for file in native.iterdir():
   if file.suffix in('.pak','.utoc','.ucas'):payload['Content/Paks/~mods/'+file.name]=file.read_bytes()
- from studio_version import RUNTIME_VERSION
- manifest={'version':RUNTIME_VERSION,'pile_capacity':128,'coin_pile_capacity':128,'pile_capacity_limit':64,'pile_reserve_mode':'runtime-library','pile_library_step':4,'pile_library_maximum':128,'story_support':True,'currency_icons':True,'collection_frames':True,'clean_core':True,'files':[{'path':n,'bytes':len(raw),'sha256':hashlib.sha256(raw).hexdigest()}for n,raw in sorted(payload.items())]}
+ from studio_version import RUNTIME_VERSION, PILE_CAPACITY, COIN_CAPACITY
+ manifest={'version':RUNTIME_VERSION,'pile_capacity':128,'coin_pile_capacity':128,'pile_capacity_limit':PILE_CAPACITY,'coin_design_limit':COIN_CAPACITY,'pile_reserve_mode':'runtime-library','pile_library_step':4,'pile_library_maximum':128,'story_support':True,'currency_icons':True,'collection_frames':True,'clean_core':True,'files':[{'path':n,'bytes':len(raw),'sha256':hashlib.sha256(raw).hexdigest()}for n,raw in sorted(payload.items())]}
  template=source/'Template';template.mkdir(exist_ok=True);core=template/'CurrencyFramework-Core';core.mkdir(exist_ok=True)
  previous=template/'CurrencyFramework-Core.zip'
  if previous.exists():

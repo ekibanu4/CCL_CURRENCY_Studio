@@ -1,15 +1,17 @@
-# Nexus Mods source review - 1.20.1-beta
+# Nexus Mods source review — Currency Studio 2.0.0-beta
 
 Creator: Crazy Metal with Codex/GPT.
 
-- Exact source: https://github.com/ekibanu4/CCL_CURRENCY_Studio/tree/v1.20.1-beta
-- Application: 37 Python modules compiled with Nuitka4.3.4, Python3.12.
-- Framework0.13.0-alpha: 19 readable Lua modules.
-- Distribution: `CurrencyStudio-1.20.1-beta-Standalone.zip` (33,648,385 bytes).
-- ZIP SHA-256: `18ef7edf331fe681ee37cc307507614378727fe91b08bae8b0962140e7cbebc2`.
-- EXE SHA-256: `ab9a57d00d9d76a6dccdec8ad7cf240fb8e979c818c0fd047bc5e12eb70e44e3`.
+- Exact source: https://github.com/ekibanu4/CCL_CURRENCY_Studio/tree/v2.0.0-beta
+- Application: 39 Python modules, Python3.12/Nuitka4.3.4.
+- Core 0.14.0-beta: 20 readable Lua modules.
+- Standalone ZIP: `CurrencyStudio-2.0.0-beta-Standalone.zip` (33,804,707 bytes).
+- Standalone ZIP SHA-256: `346128c991477cd065bd4e808afa3496a1d7857e01929af8aac0cb17ff76754e`.
+- EXE SHA-256: `39565701076f4c1700c0eec3022f3881af5ce99a6c61ed45ec4e6a103e2a52db`.
+- Core ZIP: `CurrencyFramework-Core-0.14.0-beta.zip`.
+- Core ZIP SHA-256: `02a2b8b022809604c34087ed261a4364a60ee5bdc9cd55b7a8632cffe5cd5e50`.
 
-## Build and focused checks
+## Build from the tagged source
 
 ```powershell
 py -3.12 -m venv .venv
@@ -21,42 +23,46 @@ py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -B Tools/test_review_exe.py --mode standalone
 ```
 
-The submitted EXE was compiled with `--development` and then bound to these exact
-source and resource hashes. An exact-tag source build may omit that flag. Compiler
-timestamps/paths can change whole-EXE hashes; byte-identical EXE rebuilds are not
-claimed. Source-only ZIP is a separate release asset, without binaries, currencies,
-user artwork, saves or diagnostic outputs.
+The submitted EXE was compiled with --development and then bound to these exact
+source/resource hashes. Tagged source builds may omit that flag. Compiler paths,
+timestamps and versions can change whole-EXE hashes; byte-identical rebuilding is
+not claimed. README.md lists compiler/tool requirements and pinned upstream tools.
+The separate source ZIP contains build inputs and instructions, without executables,
+user currencies/artwork, saves or diagnostic outputs.
 
-## What changed since1.20.0
+## Architecture and installation
 
-Per-denomination scanner background/border settings, separate bill/coin rows,
-scanner ordering, shared regular/collectible settings and early color validation.
-See RELEASE_NOTES.md and docs/SCANNER-COLORS.md. The native pile library is unchanged.
+2.0 separates shared Core from independently installed Project Packs. Players need
+UE4SS + Core + selected Project Packs. Studio is the editor; Core alone adds no
+currencies. See docs/MODULAR-PACKS.md for creating a new pack, installation and safe
+migration of old combined mods. Default/max authored budgets are96 bills/96coins;
+the complete game palettes remain128 each. Existing two-renderer piles are retained.
 
-## Verification scope
+## Actual verification scope
 
-Two isolated native game launches retained all39 enabled mods and native containers.
-The scanner counted17 bills+7 coins, then20 bills+7 coins including a collectible
-batch. Background/border linear RGB values matched the supplied hex settings;
-both launches returned to the menu and exited with code0. Scripted scanning used
-real generated money and native Blueprint result forwarding. The world was paused
-after scanning to prevent the fixture's untargeted next scan replacing its result.
-No full game suite or visual screenshot approval is claimed. The user's actual
-installation and saves were unchanged.
+Focused real-Tk export/open-all/legacy/import/keep-replace-cancel tests PASS. Tests
+cover96 accepted/97 rejected budgets, unique IDs, pack conflicts/load priority,
+failed migration file/directory rollback, retry and independent pack removal.
+The actual standalone EXE builds legacy and modular custom/native packages, exports
+ZIP/folders, installs Core + two packs into an isolated dummy game, verifies native
+currency artwork/UV/frames and all embedded Lua hashes, starts/closes one GUI process
+without external Python discovery, and keeps temporary files beside the EXE.
 
-Focused real-Tk checks cover editing either rarity, clearing shared colors,
-deterministic migration, package rebuild/reload, no model mutation and rejecting
-invalid selected colors before creating output. The compiled standalone checks
-verify package builds, exact Lua, single main process, local temporary files and
-operation without an external Python installation. Native pile resource chunks
-match the1.20.0 library. This is not antivirus certification or a performance test.
+Two isolated native launches with all39 enabled mods loaded two packs,11 currencies,
+58 authored banknote identities and7 coin designs. Complete palettes62/31 selected
+64/32 templates. Native bill state/artwork bindings and normal T3 currency cycling
+PASS; both returned to menu and exited0. Runtime Lua matches that tested integration
+snapshot; uncompressed native pile chunks match the previously tested library.
+Production mod files, other installed mods and actual saves were verified unchanged.
+No full quest-completion suite,96-design GPU stress, visual screenshot approval or
+antivirus certification is claimed.
 
 ## Inspectable behavior
 
-One top-level executable with ordinary DLL/data files; no startup self-extraction
-or nested core ZIP. Settings/cache remain under CashStudioData. The currency-free
-core is an unpacked folder. No updater, telemetry, credential collection, service
-or scheduled task is added. The EXE can invoke bundled repak/retoc tools to build
-mod containers. User-directed install/cleanup writes only framework-owned files
-in the selected game folder and keeps backups. Imported Lua data is parsed as
-literal data. Maintainer publication scripts are not part of the application.
+One top-level main EXE with ordinary DLL/data files, no startup self-extraction or
+nested Core ZIP. Resources are unpacked under CashStudioData/App. Settings, cache
+and backups stay under CashStudioData. No updater, telemetry, credential collection,
+service or scheduled task is added. The EXE invokes bundled repak/retoc to build
+game containers. User-directed installation/cleanup changes Framework-owned files
+in the selected game directory, with backup/rollback. Imported Lua data is parsed
+as literal data. Maintainer publishing scripts are not part of the application.

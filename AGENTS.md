@@ -1,7 +1,7 @@
 # Source-review repository
 
 Read README.md, NEXUS_REVIEW.md and release-provenance.json first.
-release-provenance.json describes the immutable Currency Studio 1.20.1-beta snapshot.
+release-provenance.json describes the immutable Currency Studio 2.0.0-beta snapshot.
 Main may contain reviewed unreleased changes; use --development for checks/builds
 of those changes, and the release tag for exact source review of the published EXE.
 Keep release hashes accurate; do not claim byte-identical EXE rebuilds without proof.

@@ -1,37 +1,88 @@
-# Adaptive pile rendering
+# Core and Project Packs — Currency Studio 2.0 Beta
 
-The shared library supports independent startup palettes of4–128 positions for
-bills and coins, rounded up to a multiple of4. Register currencies during startup.
-Loose banknote piles use two renderers. To upgrade an older mod, open the complete
-package/project, rebuild and install with the game closed. See RELEASE_NOTES.md.
+## What players install
 
-# Currency Studio 1.20.0 Beta
+1. Install UE4SS for Cash Cleaner Simulator, following its installation guide.
+2. Close the game. Extract **CurrencyFramework-Core-0.14.0-beta.zip** into the
+   game's **CashCleanerSimulator** directory, where `Binaries` and `Content` live.
+3. Extract one or more **Project Pack ZIPs** into that same directory.
+4. Start the game. Core registers the installed packs during startup.
 
-Create/import a project or open an existing package. For coins, select a native
-shape and Front/Back/Rim pictures; optional Height Front/Back adds relief.
-Under Coins → Roll wrappers (optional), choose a perfect-roll wrapper for the
-selected denomination and/or a common same-currency mixed-roll wrapper. Preview,
-zoom/save, native 512 × 512 drawing templates and a blank canvas are included.
-Leave empty or Clear to use automatic wrappers. See COINS.md for the UV layout.
+Core is the shared engine: Lua runtime, tags and the native pile library. It has
+no added currencies by itself. Project Packs contain the currencies, pictures,
+quests and frames. Install Core once; keep it updated independently of the packs.
+Studio is the Windows editor and is not required to play an already built pack.
+Do not put the Studio application folder into the game or install the source ZIP.
+Keep each currency identity in one installed pack; conflicts are rejected.
 
-Review Package contents, build the complete mod, then install with the game closed.
-Keep stable currency IDs and chapter numbers. Do not overlay partial framework
-containers. Keep the complete application folder together. Project/settings/temp
-files stay in CashStudioData beside the EXE. No Python is needed to run this build.
+## Build a new mod in Studio
 
-Stock coin sorter: use the normal currency button. Only empty outlets change
-denomination; occupied outlets emit full 20-coin rolls. With four occupied outlets,
-other denominations are returned for a later pass. See COINS.md.
+1. Extract the complete Standalone ZIP into a new writable folder and launch
+   its top-level **CurrencyStudio.exe**. Keep DLLs and CashStudioData together.
+2. Choose **New package**, name the package, then add currencies and denominations.
+   For USD/EUR/GBP/JPY, choose **Edit game currency...** instead of duplicating them.
+3. Add banknote Front/Back/UV Front/UV Back pictures, ribbon options, or coin
+   Front/Back/Rim pictures, optional relief and roll wrappers. Templates and
+   previews are available in the editor. Configure quests and collection frames.
+4. Review **Package contents** and enable only the money wanted in this pack.
+5. Save the project JSON and keep its accompanying `.assets` directory.
+   The saved project ID is stable: rename the package without changing its identity.
+6. In the build page, choose **ZIP**, **Folder**, or **Both**, then **Build**.
+   The output includes **CurrencyFramework-Core.zip** and the named Project Pack.
+   Folder mode keeps intermediate archives under BuildHistory/FolderArchives.
+7. For local installation, select the game folder in Settings. With the game
+   closed, use **Install latest build**, **Install ZIPs...**, or **Install folder...**.
+   Install both Core and the pack on a fresh installation. An existing compatible
+   Core need not be reinstalled for every artwork-only pack update.
+8. Distribute your Project Pack ZIP. Link players to the matching Core download
+   and UE4SS separately. Include the required Core version in your pack description.
 
-Compatibility: rebuild your complete currency package for this runtime update.
-Do not combine different packs with the same currency ID. Existing UAH1992 and
-More Currencies UAH collide; disable one. New series may use a unique code such
-as UAH92. Saved money/quests are not automatically migrated when codes change.
+## Upgrade an old combined mod
 
-Optional Series separates new sets with the same code (UAH + 1992 => UAH_1992).
-Set it before publishing. Empty Series/imported packs preserve existing identities.
-No automatic saved-money or quest migration is performed. See CURRENCY-SERIES.md.
+Back up saves before changing mods. Keep saved currency IDs, tags and project assets.
+With the game closed, use **Game installation → Migrate combined...**. Studio
+converts the installed 1.x combined mod into Core and one Project Pack, with a backup.
+Do not manually overlay modular Core onto an installed combined 1.x mod.
 
-Quests: add a Darknet client/portrait, optionally use it for random money jobs.
-Select a chapter to edit title, rewards, denomination amounts and phone chat.
-Replies can branch; End chat stops a route. See QUEST-EDITOR.md.
+To edit first, use **Open combined...** for an old installed mod, or open the old
+ZIP/folder and save it as a project. Build it again in 2.0 and use the migration
+workflow for the installed combined mod. Never simply rename a currency used in saves.
+
+**Open selected pack** edits a working copy of one installed pack.
+**Open all packs** combines the installed pack contents into one editable workspace;
+building that workspace produces one new pack, not separate updates of all originals.
+Resolve/replace the overlapping old packs through the installer before playing.
+**Import ZIPs...** also works offline, adding old combined ZIPs and Project Pack ZIPs
+to the current project. For conflicts choose keep, replace or cancel.
+
+The inventory shows installed Core/packs and the last game startup status.
+Installation checks conflicting currency IDs/tags before writing and keeps backups.
+Transaction failures restore original files and remove only newly created empty
+directories. Cleanup is limited to Framework-owned files; user saves are retained.
+
+## Limits and load order
+
+Studio supports **96 banknote identities and 96 coin designs** per package. Core's
+default and maximum authored budgets are also 96 of each across loaded packs.
+Regular/collectible versions share the denomination slot. The separate complete
+game palettes support **128 positions each**, including native money and other mods.
+The difference of 32 is not 32 extra mod slots on top of native money: 14 native
+banknotes plus 96 added identities leave 18 positions for other additional bills.
+
+**Core settings...** controls budgets and pack priority. Unlisted packs follow in
+alphabetical order. An oversized or conflicting pack is skipped with a logged
+reason, and Core checks the following packs. Two banknote renderers and the existing
+startup-selected pile templates are retained; no per-pile Lua recount is added.
+
+## Command line
+
+Saved 2.0 projects contain their stable project ID:
+
+```powershell
+CurrencyStudio.exe --build-project MyProject.json --output Builds --output-format Both --report build.json
+```
+
+For older JSON, save it in Studio first, or provide `--project-id` once and keep
+that ID on later builds. `--folder-only` selects Folder mode. `--legacy-combined`
+explicitly retains the previous combined output for compatibility/testing.
+`--install-package` accepts Core and Project Pack ZIPs or exported folders.

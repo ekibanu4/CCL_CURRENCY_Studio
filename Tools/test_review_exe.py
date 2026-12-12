@@ -11,7 +11,7 @@ def main():
  for file in(Path(__file__),ROOT/'Tools/native_review_fixture.py'):shutil.copy2(file,run/file.name)
  env=os.environ.copy();env.update(PATH=str(Path(os.environ['SystemRoot'])/'System32'),PYTHONHOME=str(run/'NoPython'),PYTHONPATH='',TEMP=str(temp),TMP=str(temp))
  for key in('TCL_LIBRARY','TK_LIBRARY'):env.pop(key,None)
- result_path=run/'BuildResult.json';command=[str(exe),'--build-project',fixture['project'],'--output',str(run/'Output'),'--folder-only','--report',str(result_path)]
+ result_path=run/'BuildResult.json';command=[str(exe),'--build-project',fixture['project'],'--output',str(run/'Output'),'--folder-only','--legacy-combined','--report',str(result_path)]
  result=subprocess.run(command,cwd=run,env=env,capture_output=True,timeout=120);(run/'stdout.bin').write_bytes(result.stdout);(run/'stderr.bin').write_bytes(result.stderr)
  data=json.loads(result_path.read_text())if result_path.exists()else{}
  assert result.returncode==0 and data.get('result')=='PASS',data
@@ -23,13 +23,39 @@ def main():
  sys.path.insert(0,str(ROOT/'Source/AuthorTools/Studio'))
  import builder,native_review_fixture
  native_report=run/'NativeResult.json'
- result=subprocess.run([str(exe),'--build-project',fixture['native_project'],'--output',str(run/'NativeOutput'),'--folder-only','--report',str(native_report)],cwd=run,env=env,capture_output=True,timeout=120)
+ result=subprocess.run([str(exe),'--build-project',fixture['native_project'],'--output',str(run/'NativeOutput'),'--folder-only','--legacy-combined','--report',str(native_report)],cwd=run,env=env,capture_output=True,timeout=120)
  (run/'native-stdout.bin').write_bytes(result.stdout);(run/'native-stderr.bin').write_bytes(result.stderr)
  native=json.loads(native_report.read_text())if native_report.exists()else{}
  assert result.returncode==0 and native.get('result')=='PASS',native
  native_review_fixture.verify(native['folder'])
  provenance=json.loads((ROOT/'release-provenance.json').read_text())
  for name,digest in provenance['runtime_sha256'].items():assert hashlib.sha256((Path(native['folder'])/builder.MOD/'Scripts'/Path(name).name).read_bytes()).hexdigest()==digest
+ # Exercise the new GUI-equivalent modular builder in the compiled application.
+ import modular_game,modular_exports
+ def compiled(command,label):
+  target=run/(label+'.json')
+  result=subprocess.run([str(exe),*command,'--report',str(target)],cwd=run,env=env,capture_output=True,timeout=180)
+  (run/(label+'-stdout.bin')).write_bytes(result.stdout);(run/(label+'-stderr.bin')).write_bytes(result.stderr)
+  data=json.loads(target.read_text())if target.exists()else{}
+  assert result.returncode==0 and data.get('result')=='PASS',(label,data)
+  return data
+ custom_pack=compiled(['--build-project',fixture['project'],'--project-id','compiled-review','--output',str(run/'ModularOutput'),'--output-format','Both'],'ModularCustom')
+ native_pack=compiled(['--build-project',fixture['native_project'],'--project-id','compiled-native','--output',str(run/'ModularNative'),'--folder-only'],'ModularNative')
+ for record,identity in ((custom_pack,'compiled-review'),(native_pack,'compiled-native')):
+  assert record['compiled']and record['project_id']==identity and Path(record['folder']).is_dir()
+  assert modular_game._archive_payload(record['zip'])[0]==identity
+  assert modular_game._archive_payload(record['folder'])[0]==identity
+  core_id,core_payload=modular_game._archive_payload(record['core_zip']);assert core_id is None
+  assert not any('/CurrencyPacks/'in name for name in core_payload)
+  for name,digest in provenance['runtime_sha256'].items():assert hashlib.sha256(core_payload[builder.MOD+'/Scripts/'+Path(name).name]).hexdigest()==digest
+ source,_identity,_name=modular_game.archive_base(native_pack['folder'],run/'ModularNativeCache')
+ native_review_fixture.verify(source)
+ dummy=run/'DummyGame';binary=dummy/'Binaries/Win64/CashCleanerSim-Win64-Shipping.exe';binary.parent.mkdir(parents=True);binary.touch()
+ for label,package in [('InstallCore',custom_pack['core_zip']),('InstallCustom',custom_pack['zip']),('InstallNative',native_pack['folder'])]:
+  compiled(['--install-package',package,'--game-folder',str(dummy)],label)
+ inventory=modular_game.inspect(dummy)
+ assert inventory['core']and len(inventory['packs'])==2 and not any(p.get('error')for p in inventory['packs'])
+ assert modular_game.read_settings(dummy)=={'banknotes':96,'coins':96,'priority':[]}
  # Observe/close only the GUI started by this test and its onefile child.
  gui=subprocess.Popen([str(exe)],cwd=run,env=env,stdout=subprocess.PIPE,stderr=subprocess.PIPE)
  found=[];window_pids=[];allowed={gui.pid};user32=ctypes.windll.user32
@@ -69,6 +95,7 @@ def main():
   assert not list(exe.parent.rglob('CurrencyStudioApp.exe'))
  report={'result':'PASS','mode':args.mode,'exe':str(exe),'compiled_without_python_discovery':True,'folder_build':True,'local_temp':True,'gui_started_and_closed':True,'game_modified':False}
  report.update(native_currencies=4,native_changes=8,native_UV=True,native_frames=True,exact_runtime=True,clean_root_layout=True,single_app_process=args.mode=='standalone')
+ report.update(modular_folder_and_zip=True,modular_compiled_install=True,modular_native_identity=True,core_budget_96=True,core_zip=custom_pack['core_zip'],run=str(run))
  (ROOT/'Build'/('latest-'+args.mode+'-test.json')).write_text(json.dumps(report,indent=2))
  (run/'result.json').write_text(json.dumps(report,indent=2));print(json.dumps(report,indent=2))
 if __name__=='__main__':main()

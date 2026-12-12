@@ -1,8 +1,8 @@
 # Modular pack integration checkpoint
 
 Branch `review/pr8-integrated-96` combines published 1.20.1, the local 96/96
-authoring changes and PR8 head `7801497`. It is an integration branch, not a
-published release or a replacement for the source-review provenance of 1.20.1.
+authoring changes and PR8 head `7801497`. The reviewed integration is included in Currency Studio2.0.0 Beta / Core0.14.0
+Beta. Release provenance now binds the final compiled2.0 source snapshot.
 
 ## Fixes after the merge
 
@@ -49,3 +49,19 @@ exited with code 0.
 These were focused functional checks, not a full quest-completion suite or a
 performance benchmark. No 96-design in-game stress test or visual screenshot
 approval is claimed. The player's real mod files and save are not modified.
+
+## Final standalone verification
+
+After compilation, `python -B Tools/test_review_exe.py --mode standalone` builds
+custom and native packages in both explicit legacy mode and default modular mode.
+The modular test uses ZIP+Folder and Folder output, verifies stable IDs and exact
+Core Lua, reopens native edits and installs Core plus two packs into a dummy game.
+It asserts96/96 default settings and a clean single-main-EXE distribution, then
+observes and closes its own GUI without external Python discovery. Local temporary
+files are checked. These focused checks passed for the shipped2.0 standalone EXE.
+
+`Tools/test_review_source.py --development` supplies source/native fixtures before
+binding a development build to the final release provenance. Tagged reviewers use
+the same command without --development. Source-only archive auditing verifies
+every staged source/resource hash and excludes executables, saves and diagnostics.
+See NEXUS_REVIEW.md, validation-summary.json and docs/MODULAR-PACKS.md.

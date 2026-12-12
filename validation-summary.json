@@ -1,9 +1,10 @@
 {
-  "version": "1.20.1-beta",
-  "validation_date": "2026-12-11",
+  "version": "2.0.0-beta",
+  "runtime_version": "0.14.0-beta",
+  "validation_date": "2026-12-12",
   "distribution_mode": "standalone",
-  "source_modules": 37,
-  "runtime_files": 19,
+  "source_modules": 39,
+  "runtime_files": 20,
   "source_tests": "PASS",
   "compiled_editor_tests": {
     "result": "PASS",
@@ -19,26 +20,32 @@
     "native_frames": true,
     "exact_runtime": true,
     "clean_root_layout": true,
-    "single_app_process": true
+    "single_app_process": true,
+    "modular_folder_and_zip": true,
+    "modular_compiled_install": true,
+    "modular_native_identity": true,
+    "core_budget_96": true
   },
-  "native_visual_chunks_match_previously_tested_build": true,
-  "native_scanner_launches": 2,
-  "native_scanner_all_installed_mods": 39,
-  "native_scanner_counts": [
-    [
-      17,
-      7
-    ],
-    [
-      20,
-      7
-    ]
+  "modular_workflow": "PASS",
+  "authoring_limits_96_97": "PASS",
+  "rollback_failure_and_retry": "PASS",
+  "native_game_launches": [
+    {
+      "result": "PASS",
+      "enabled_mods": 39,
+      "loaded_projects": 2,
+      "exit_code": 0
+    },
+    {
+      "result": "PASS",
+      "enabled_mods": 39,
+      "loaded_projects": 2,
+      "exit_code": 0
+    }
   ],
-  "native_scanner_colors": "exact background/border linear RGB PASS",
-  "native_graceful_exit_codes": [
-    0,
-    0
-  ],
+  "native_runtime_matches_tested_snapshot": true,
+  "native_pile_chunks_match_previously_tested_library": true,
+  "real_installation_and_saves_unchanged": true,
   "full_game_suite_run": false,
   "whole_exe_byte_reproducibility_claimed": false
 }
