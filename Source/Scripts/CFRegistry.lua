@@ -20,11 +20,16 @@ function R.fromState(id,world)
  stateQuery=previous;if not ok then error(err)end
  return request.valid and(R.denominations[request.name]or R.stateDenominations[request.name])or nil
 end
-function R.load(root)
- local seen={};local ids=assert(loadfile(root..'/CurrencyPacks/packs.lua'))()
- for _,id in ipairs(ids)do
+function R.load(root,projectRows)
+ local seen={};local rows=projectRows
+ if not rows then
+  rows={}
+  for _,id in ipairs(assert(loadfile(root..'/CurrencyPacks/packs.lua'))())do rows[#rows+1]={root=root,id=id}end
+ end
+ for _,row in ipairs(rows)do
+  local id,root=row.id,row.root
   assert(id:match('^[%w_%-]+$'),'Invalid currency pack folder')
-  local p=assert(loadfile(root..'/CurrencyPacks/'..id..'/currency.lua'))()
+  local p=row.pack or assert(loadfile(root..'/CurrencyPacks/'..id..'/currency.lua'))()
   assert(p.schema_version==1 and p.id==id and type(p.usd_rate)=='number'and p.usd_rate>0,'Invalid currency schema/rate')
   assert(p.tag:match('^Object%.Property%.Denomination%.[%w_]+$')and not seen[p.tag],'Invalid/duplicate currency tag')
   seen[p.tag]=true;p.root=root..'/CurrencyPacks/'..id
@@ -60,6 +65,24 @@ function R.load(root)
  end
  local coins=0;for _,p in ipairs(R.packs)do coins=coins+#(p.coins or{})end
  assert(#R.order>0 or coins>0,'No currency denominations enabled')
+end
+function R.projectPalette(world)
+ local lib=A.load('/Game/Core/Objects/System/FL_InteractiveObject.FL_InteractiveObject_C'):GetCDO()
+ local result
+ local path=prefix..'GetDenominations'
+ local pre,post=A.hook(path,function(_,_,bills,coins,rare)
+  result={bills={},coins={},billCount=0,coinCount=0}
+  U.unwrap(bills):ForEach(function(tag)
+   result.bills[U.tagName(tag):lower()]=true;result.billCount=result.billCount+1
+  end)
+  for _,map in ipairs({coins,rare})do U.unwrap(map):ForEach(function(tag)
+   result.coins[U.tagName(tag):lower()]=true;result.coinCount=result.coinCount+1
+  end)end
+ end)
+ local ok,err=pcall(function()lib:GetDenominations(world,{},{},{})end)
+ UnregisterHook(path,pre,post)
+ if not ok then error(err)end
+ return assert(result,'Could not measure startup money palettes')
 end
 function R.install(world)
  R.lib=A.load('/Game/Core/Objects/System/FL_InteractiveObject.FL_InteractiveObject_C'):GetCDO()

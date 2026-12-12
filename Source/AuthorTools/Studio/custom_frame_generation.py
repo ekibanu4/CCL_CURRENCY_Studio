@@ -123,7 +123,7 @@ def editor(parent, mode, get_sets, get_currencies=lambda: ()):
 
 def read_settings(project):
     settings = project.get('collection_frame', {})
-    if not isinstance(settings, dict) or settings.get('mode', 'existing') not in ('existing', 'custom'):
+    if not isinstance(settings, dict) or settings.get('mode', 'existing') not in ('existing', 'custom', 'none'):
         raise DataError('Invalid Collection Frame generation mode')
     if any(not isinstance(settings.get(kind, ''), str) for kind in (*IMAGE_FIELDS, 'set_id')):
         raise DataError('Invalid Collection Frame image path')
@@ -335,6 +335,13 @@ def stage_artwork(mod, project, packs, base_packs):
         directory = mod / 'CurrencyPacks' / pack_id / ARTWORK_DIR
         draft = drafts.get(pack_id, {})
         settings = read_settings(draft) if 'collection_frame' in draft else legacy or None
+        if settings is None and pack.get('frames_disabled'):
+            settings = {'mode': 'none'}
+        if settings is not None:
+            if settings.get('mode') == 'none':
+                pack['frames_disabled'] = True
+            else:
+                pack.pop('frames_disabled', None)
         link = directory / SET_LINK
         key = settings.get('set_id', '') if settings and settings.get('mode') == 'custom' else ''
         if settings is None and link.is_file():

@@ -8,6 +8,10 @@ import darknet_clients,scanner_colors
 def load_project(name):
  path=Path(name).resolve();p=json.loads(path.read_text(encoding='utf-8-sig'))
  if p.get('schema_version')!=1 or not isinstance(p.get('currencies'),list):raise DataError('Invalid project format')
+ if 'project_id' in p:
+  from modular_exports import project_id
+  if project_id(p['project_id'])!=p['project_id']:raise DataError('Invalid project ID')
+ if p.get('build_format','ZIP') not in ('ZIP','Folder','Both'):raise DataError('Invalid build format')
  if p.get('base_zip')and not Path(p['base_zip']).is_absolute():p['base_zip']=str((path.parent/p['base_zip']).resolve())
  for currency in p['currencies']+list(p.get('base_edits',{}).values()):
   scanner_colors.migrate(currency)

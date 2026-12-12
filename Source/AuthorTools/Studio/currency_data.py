@@ -96,6 +96,7 @@ def validate_pack(pack):
     if not isinstance(pack,dict):raise DataError("Expected a currency table")
     scanner_colors.background(pack)
     if pack.get('schema_version')!=1:raise DataError("Unsupported currency schema")
+    if not isinstance(pack.get('frames_disabled', False), bool):raise DataError('Invalid collection frame flag')
     if not re.fullmatch(r'[A-Za-z0-9_\-]+',str(pack.get('id',''))):raise DataError("ID: Latin letters, digits, _ and -")
     if not re.fullmatch(r'[A-Z][A-Z0-9_]{1,15}',str(pack.get('code',''))):raise DataError("Currency code: 2–16 uppercase Latin letters/digits")
     root=pack.get('tag','')
@@ -149,6 +150,7 @@ def dump_pack(p):
     validate_pack(p)
     rows=['-- Created by Currency Studio. Stable tags must survive updates.','return {'," schema_version = 1,"]
     for key in('id','code','name','symbol','tag'):rows.append(' '+key+' = '+quote(p[key])+',')
+    if p.get('frames_disabled'):rows.append(' frames_disabled = true,')
     if p.get('native'):
         from native_currencies import frame_values
         rows+=[' native = true,',' native_denominations = {'+','.join(map(str,frame_values(p)))+'},']

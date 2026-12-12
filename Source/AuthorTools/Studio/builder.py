@@ -264,14 +264,15 @@ def make_atlases(note,bc,uv):
     else:
         atlas=Image.new('RGB',(1024,1024),'black');_paste(atlas,note['uv_front'],FRONT);_paste(atlas,note['uv_back'],BACK);atlas.save(uv)
 
-def build(project,base_zip,output,release_name='CurrencyFramework-Custom',progress=lambda s:None,export_zip=True):
+def build(project,base_zip,output,release_name='CurrencyFramework-Custom',progress=lambda s:None,export_zip=True,*,project_pack_id=None):
     drafts=project.get('currencies',[])+list(project.get('base_edits',{}).values())
     if any('scanner_background' in draft for draft in drafts):
         project=copy.deepcopy(project)
         for draft in project.get('currencies',[])+list(project.get('base_edits',{}).values()):
             scanner_colors.migrate(draft)
     base=base_info(base_zip);summary=validate_project(project,base)
-    if not re.fullmatch(r'[A-Za-z0-9_.\-]+',release_name):raise DataError("Build name: Latin letters, digits, _, - and period")
+    name_pattern=r'[A-Za-z0-9_. \-]+' if project_pack_id is not None else r'[A-Za-z0-9_.\-]+'
+    if not re.fullmatch(name_pattern,release_name):raise DataError("Invalid build name.")
     output=Path(output).resolve();output.mkdir(parents=True,exist_ok=True)
     work=output/'BuildHistory'/(datetime.now().strftime('%Y%m%d-%H%M%S-%f'));stage=work/'Package';stage.mkdir(parents=True)
     (work/'project.json').write_text(json.dumps(project,ensure_ascii=False,indent=2),encoding='utf-8')
@@ -383,7 +384,8 @@ def build(project,base_zip,output,release_name='CurrencyFramework-Custom',progre
         for suffix in('.pak','.utoc','.ucas'):
             old=stage/'Content/Paks/~mods'/(frame_assets.PREFIX+suffix)
             if old.exists():old.unlink()
-        for resource in frame_assets.build(all_packs,work/'FrameAssets',tool('retoc.exe'),progress,custom_regular_frames=custom_regular_frames,custom_groups=custom_groups):shutil.copy2(resource,stage/'Content/Paks/~mods'/resource.name)
+        framed_packs = [pack for pack in all_packs if not pack.get('frames_disabled')]
+        for resource in frame_assets.build(framed_packs,work/'FrameAssets',tool('retoc.exe'),progress,custom_regular_frames=custom_regular_frames,custom_groups=custom_groups):shutil.copy2(resource,stage/'Content/Paks/~mods'/resource.name)
         for suffix in('.pak','.utoc','.ucas'):
             old=stage/'Content/Paks/~mods'/(story_assets.PREFIX+suffix)
             if old.exists():old.unlink()
@@ -420,6 +422,13 @@ def build(project,base_zip,output,release_name='CurrencyFramework-Custom',progre
         report.update(coin_support=True,coin_pile_capacity=128)
         for row,p in zip(report['composition'],all_packs):row['coins']=[d['minor_units']for d in p.get('coins',[])]
         manifest.write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf-8')
+        if project_pack_id is not None:
+            from modular_exports import export_project
+            archive=export_project(stage,output/(release_name+'.zip'),project_pack_id,progress,display_name=release_name)
+            result={'zip':str(archive),'sha256':sha(archive),'base_sha256':base['sha256'],**summary,'game_tested':False,'history':str(work)}
+            (work/'result.json').write_text(json.dumps(result,indent=2),encoding='utf-8')
+            progress('Done: '+archive.name)
+            return result
         folder=(output/release_name).resolve()
         if folder.parent!=output or package_io.linked(folder):raise DataError('Unsafe output package folder')
         if folder.exists():

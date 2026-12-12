@@ -138,17 +138,19 @@ function F.install()
   end
  end
  for _,p in ipairs(R.packs)do
-  local id,directory
-  if customFrames then id,directory=customFrames.frameSet(p)end
-  if id then
-   local group=sets[id]
-   if not group then
-    group={id=id,code=id,name=assert(loadfile(directory..'/name.lua'))(),artwork_dir=directory,regular={},collectible={}}
-    sets[id]=group;order[#order+1]=group
-   end
-   for _,d in ipairs(notes(p))do group.regular[#group.regular+1]=d end
-   for _,d in ipairs(p.collectible_denominations)do group.collectible[#group.collectible+1]=d end
-  else addFrames(p,notes(p),p.collectible_denominations)end
+  if not p.frames_disabled then
+   local id,directory
+   if customFrames then id,directory=customFrames.frameSet(p)end
+   if id then
+    local group=sets[id]
+    if not group then
+     group={id=id,code=id,name=assert(loadfile(directory..'/name.lua'))(),artwork_dir=directory,regular={},collectible={}}
+     sets[id]=group;order[#order+1]=group
+    end
+    for _,d in ipairs(notes(p))do group.regular[#group.regular+1]=d end
+    for _,d in ipairs(p.collectible_denominations)do group.collectible[#group.collectible+1]=d end
+   else addFrames(p,notes(p),p.collectible_denominations)end
+  end
  end
  for _,group in ipairs(order)do addFrames(group,group.regular,group.collectible)end
  -- The stock multi-currency frame has fixed slots. Added project denominations
@@ -203,6 +205,6 @@ function F.install()
   local ms=A.load('/Script/Engine.Default__SubsystemBlueprintLibrary'):GetWorldSubsystem(world,A.load('/Script/CashCleanerSim.MarketSubsystem'))
   if U.valid(ms)then F.market(ms,world)end
  end)
- U.log('Collection frames enabled: '..#R.packs)
+ U.log('Collection frames enabled: '..#F.frames)
 end
 return F

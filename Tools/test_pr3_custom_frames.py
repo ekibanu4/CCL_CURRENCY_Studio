@@ -44,6 +44,25 @@ def main():
    assert not any(n.endswith('/regular.png')for n in z.namelist())
   return dict(result='PASS',folder=str(r['folder']))
  check('existing_generation',unchanged)
+ def disabled_frames():
+  draft=copy.deepcopy(regular)
+  draft['currencies'][0]['collection_frame']={'mode':'none'}
+  mixed=buildcase('NoFramesMixed',draft)
+  rows=json.loads((Path(mixed['history'])/'FrameAssets/frames.json').read_text())
+  assert [(row['id'],row['collectible']) for row in rows]==[('PR3Beta',False)]
+  assert load_project(run/'NoFramesMixed.json')['currencies'][0]['collection_frame']['mode']=='none'
+  packs=builder.base_info(mixed['zip'])['packs']
+  assert packs[0]['frames_disabled'] and 'frames_disabled' not in packs[1]
+  assert any(note.get('collectible') for note in packs[0]['denominations'])
+
+  rebuild={'schema_version':1,'currencies':[],'collection_frame':{'mode':'none'}}
+  disabled=buildcase('NoFramesAll',rebuild,mixed['zip'])
+  rebuilt=buildcase('NoFramesSaved',{'schema_version':1,'currencies':[]},disabled['zip'])
+  for result in (disabled,rebuilt):
+   assert all(pack['frames_disabled'] for pack in builder.base_info(result['zip'])['packs'])
+   with package_io.open_package(result['zip']) as archive:
+    assert not any('CurrencyFrameworkFrames_1003_P' in name for name in archive.namelist())
+ check('no_collection_frames',disabled_frames)
  def shared():
   r=buildcase('Shared',custom)
   with package_io.open_package(r['folder'])as z:

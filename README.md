@@ -84,6 +84,45 @@ denominations authored in the project.
 4. **Build folder**, then install the folder or enable automatic installation.
 5. Export ZIP separately if required. Close the game before installation/cleaning.
 
+## Core and Project Packs (development)
+
+In the development editor, **Build** outputs Core and the Project Pack as ZIPs,
+folders, or both. A Project Pack ZIP uses the package name as its filename.
+New projects receive a GUID that stays with the saved project when its name changes.
+Open an installed pack to update its identity or use **New package** to start
+with a new GUID. The author CLI can also convert a combined ZIP or folder.
+
+```powershell
+python Tools/export_modular_packs.py core CurrencyFramework-Core.zip
+python Tools/export_modular_packs.py project MyStudioBuild.zip MyProjectPack.zip
+```
+
+With the game closed, use **Migrate combined…** in **Game installation** to
+convert an installed combined mod to Core and one Project Pack with a backup.
+For a manual installation with UE4SS installed, extract Core once and each Project Pack into
+the same `CashCleanerSimulator` directory that contains `Binaries` and `Content`.
+Players only need UE4SS, Core and their chosen Project Pack ZIPs. Keep each
+currency identity in one installed pack. Projects built against a common base
+should omit duplicate currencies and their assets before export. The development
+editor's **Game installation** tab shows inventory and the last game startup
+result. Use **Install ZIPs…**, **Install folder…**, or **Install latest build**.
+Studio checks for shared currency folder IDs and tags before installation and
+offers to replace the conflicting installed packs with a backup. Core declines
+registration for conflicting packs dropped into the game manually.
+Use **Open selected pack**, **Open all packs**, or **Open combined…** to edit a
+working copy. **Import ZIPs…** adds combined ZIPs and Project Pack ZIPs to the
+current project and lets you choose which version to keep on a conflict.
+
+Core starts with no added currencies. Use **Core settings…** to change the
+shared budgets and choose which packs load first. The defaults
+are 64 distinct banknote identities and 64 coin designs across the installed
+packs. Regular and collectible notes of the same denomination share one
+identity. The complete game palettes have a separate 128-position limit per
+type, including base-game money and entries already visible from other mods.
+Unlisted packs follow in alphabetical order by name. If a pack would exceed a
+limit, Core logs it as `PROJECT_SKIPPED` and checks the next pack. Registered packs log
+`PROJECT_LOADED` in the UE4SS console and log.
+
 ## Source and review information
 
 This repository contains the application source, Lua runtime, resource inputs,

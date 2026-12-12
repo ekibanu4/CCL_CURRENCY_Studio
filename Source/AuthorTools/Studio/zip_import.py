@@ -43,7 +43,7 @@ def _source(path):
    return {'path':path,'info':info,'manifest':manifest,'packs':packs}
  except (DataError,KeyError,ValueError,OSError,zipfile.BadZipFile)as e:raise DataError(path.name+': '+str(e))from e
 
-def merge(base_zip,archives,output,resolve=None,reserved=(),progress=lambda text:None):
+def merge(base_zip,archives,output,resolve=None,reserved=(),progress=lambda text:None,*,allow_identity_replacement=False):
  """Resolve differing variants with callback -> keep/replace/cancel; None aborts.
 
  Duplicate identical packs are skipped. Incompatible IDs/tags are errors.
@@ -51,21 +51,30 @@ def merge(base_zip,archives,output,resolve=None,reserved=(),progress=lambda text
  """
  sources=[_source(base_zip)]+[_source(p)for p in archives]
  if len(sources)<2:raise DataError('Choose at least one mod ZIP to import')
- base=sources[0];chosen=[];duplicates=[];kept=[];replaced=[];added=[]
+ base=sources[0];chosen=[];duplicates=[];kept=[];replaced=[];added=[];replaced_drafts=[]
+ drafts=list(reserved)
  for source in sources:
   progress('Reading currencies: '+source['path'].name)
   for incoming in source['packs']:
    p=incoming['pack']
-   if source is not base:
-    for draft in reserved:
-     if p['id'].casefold()==draft.get('id','').casefold()or p['tag'].casefold()==currency_tag(draft).casefold():raise DataError(p['code']+': pack ID or currency ID is already used by a new currency in this project. Choose a different code or series.')
    matches=[(i,row)for i,row in enumerate(chosen)if any(row['pack'][key].casefold()==p[key].casefold()for key in('id','tag'))]
+   if source is not base:
+    draft_matches=[draft for draft in drafts if p['id'].casefold()==draft.get('id','').casefold()or p['tag'].casefold()==currency_tag(draft).casefold()]
+    if draft_matches:
+     if not resolve or not allow_identity_replacement or len(draft_matches)>1 or matches:
+      raise DataError(p['code']+': pack ID or currency ID is already used by a new currency in this project. Choose a different code or series.')
+     draft=draft_matches[0]
+     action=resolve(copy.deepcopy(draft),copy.deepcopy(p),source['path'])
+     if action=='cancel':return None
+     if action=='keep':continue
+     if action!='replace':raise DataError('Invalid import conflict choice')
+     drafts.remove(draft);replaced_drafts.append(draft['id'])
    if not matches:
     chosen.append(incoming)
     if source is not base:added.append(p['id'])
     continue
    i,existing=matches[0];old=existing['pack']
-   if len(matches)>1 or any(old[k]!=p[k]for k in('id','code','tag')):raise DataError(p['code']+': conflicting currency ID, code or tag in '+source['path'].name+'. Existing: '+old['id']+' / '+old['code']+'. Import stopped; identities were not renamed.')
+   if len(matches)>1 or (not allow_identity_replacement and any(old[k]!=p[k]for k in('id','code','tag'))):raise DataError(p['code']+': conflicting currency ID, code or tag in '+source['path'].name+'. Existing: '+old['id']+' / '+old['code']+'. Import stopped; identities were not renamed.')
    if existing['files']==incoming['files']:
     duplicates.append(p['id']);continue
    if resolve is None:raise DataError(p['code']+': different versions of the same currency. Choose which version to keep.')
@@ -73,7 +82,7 @@ def merge(base_zip,archives,output,resolve=None,reserved=(),progress=lambda text
    if action=='cancel':return None
    if action=='keep':kept.append(p['id']);continue
    if action!='replace':raise DataError('Invalid import conflict choice')
-   chosen[i]=incoming;replaced.append(p['id'])
+   chosen[i]=incoming;replaced.append(old['id'])
  identities={r['pack']['id']for r in chosen}
  if len(identities)!=len(chosen):raise DataError('Duplicate currency identities')
  # Do not promote an old runtime to capabilities provided only by an imported ZIP.
@@ -119,7 +128,7 @@ def merge(base_zip,archives,output,resolve=None,reserved=(),progress=lambda text
    for name,raw in files.items():z.writestr(name,raw)
    z.writestr(MANIFEST,json.dumps(manifest,ensure_ascii=False,indent=2))
   info=base_info(dest)
-  result={'zip':str(dest),'sha256':sha(dest),'added':added,'replaced':sorted(set(replaced)),'duplicates':duplicates,'kept':kept,'currencies':len(info['packs']),'slots':info['slots'],'sources':manifest['merged_sources']}
+  result={'zip':str(dest),'sha256':sha(dest),'added':added,'replaced':sorted(set(replaced)),'replaced_drafts':replaced_drafts,'duplicates':duplicates,'kept':kept,'currencies':len(info['packs']),'slots':info['slots'],'sources':manifest['merged_sources']}
   (work/'import-result.json').write_text(json.dumps(result,indent=2));return result
  except Exception as e:
   (work/'failure.txt').write_text(str(e),encoding='utf-8');raise

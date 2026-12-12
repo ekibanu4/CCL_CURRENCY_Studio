@@ -25,6 +25,11 @@ def installed_files(game):
  mod=game/MOD;paths=list(mod.rglob('*'))if mod.is_dir()else[]
  if linked(mod):raise DataError('The installed mod is a link; installation was stopped.')
  paths+=native_files(game)
+ marker=game/MANIFEST
+ if marker.is_file()and not linked(marker):
+  try:
+   if json.loads(marker.read_text(encoding='utf-8')).get('kind')=='currency-framework-core':paths.append(marker)
+  except (OSError,ValueError,AttributeError):pass
  for p in paths:
   if linked(p)or any(linked(a)for a in p.parents if a!=game and a.is_relative_to(game)):raise DataError('The installed mod contains a linked path.')
  return {p.relative_to(game).as_posix():hashlib.sha256(p.read_bytes()).hexdigest()for p in paths if p.is_file()}
@@ -82,6 +87,8 @@ def _remove_owned(game,files):
  for name in files:
   dest=game/name
   if not name.startswith(MOD+'/'):
+   if name==MANIFEST:
+    dest.unlink(missing_ok=True);continue
    assert dest.resolve().is_relative_to(game/'Content/Paks')and dest.name.startswith('CurrencyFramework')and dest.suffix.lower()in('.pak','.utoc','.ucas')
    if dest.is_file():dest.unlink()
 def deploy(game,source,cache,progress=lambda s:None):
