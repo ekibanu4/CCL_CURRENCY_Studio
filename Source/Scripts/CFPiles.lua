@@ -64,10 +64,7 @@ local function restoreMaterialBindings(renderer,stock)
   assert(binding.NiagaraVariable.Name:ToString()==reference.NiagaraVariable.Name:ToString(),'Pile material binding copy failed')
  end
 end
-local function packRendererParameters(world,renderer,d)
- -- Niagara owns the per-component MID. A shared MID in ExplicitMat makes
- -- one pile's user-parameter updates change every other pile using that MID.
- local reference=require('CFVisuals').material(world,d,'Pack',false)
+local function packParameters(renderer,reference)
  local parameters=renderer.MaterialParameters
  local textures,vectors={},{}
  for _,name in ipairs({'Money BaseColor','MoneyFactoryMark'})do
@@ -78,12 +75,50 @@ local function packRendererParameters(world,renderer,d)
  end
  parameters.TextureParameters=textures;parameters.VectorParameters=vectors
 end
+local function packRendererParameters(world,renderer,d)
+ -- Niagara owns the per-component MID. A shared MID in ExplicitMat makes
+ -- one pile's user-parameter updates change every other pile using that MID.
+ packParameters(renderer,require('CFVisuals').material(world,d,'Pack',false))
+end
+-- Rows of other currency mods in the game's table: palette entries that no
+-- stock or authored renderer draws. They take the template's free authored
+-- slots with the material the game's own lookup returns for them.
+local function otherMaterial(world,tag,mode)
+ local visual=A.load('/Game/Core/Objects/System/FL_Visual.FL_Visual_C'):GetCDO()
+ if mode=='Pack'then return visual['Get Desired Pack Material'](visual,false,false,U.tag(tag),world)end
+ return visual['Get Desired Bill Material'](visual,false,false,false,U.tag(tag),world)
+end
+local function bindOthers(world,mode,palette,drawn,free,stockBindings)
+ local others,slots={},{}
+ for tag,index in pairs(palette)do if not drawn[index]then others[#others+1]={tag=tag,index=index}end end
+ table.sort(others,function(a,b)return a.index<b.index end)
+ for slot in pairs(free)do slots[#slots+1]=slot end
+ table.sort(slots)
+ local dynamicClass=A.load('/Script/Engine.MaterialInstanceDynamic');local placed=0
+ for i,other in ipairs(others)do
+  local slot=slots[i];if not slot then break end
+  local ok,mat=pcall(otherMaterial,world,other.tag,mode)
+  if ok and U.valid(mat)then
+   for _,renderer in ipairs(free[slot])do
+    if stockBindings then restoreMaterialBindings(renderer,stockBindings)end
+    -- An immutable material is shared like the stock renderers' donors; a
+    -- MID only lends its textures, as for authored packs.
+    if mode=='Pack'and mat:IsA(dynamicClass)then packParameters(renderer,mat)
+    else for n=1,renderer.OverrideMaterials:GetArrayNum()do renderer.OverrideMaterials[n].ExplicitMat=mat end end
+    renderer.RendererVisibility=other.index;A.retain(renderer)
+   end
+   A.retain(mat);placed=placed+1
+  else U.log('Pile renderer for '..other.tag..' skipped: '..tostring(ok and'no material'or mat))end
+ end
+ return placed,#others
+end
 local function extend(world,path,mode)
  local system=require('CFPileLibrary').select(mode,P.palette);local count=0;local visited={}
  if mode=='Bill'then
   require('CFMeshArray').install(world,system,R,material,P.palette);P.systems[mode]=system;return
  end
  local stockBindings=mode=='Pack'and stockMaterialBindings(system)or nil
+ local drawn,free={},{}
  for i=1,system.EmitterHandles:GetArrayNum()do
   local emitter=system.EmitterHandles[i].VersionedInstance.Emitter
   if U.valid(emitter)then
@@ -103,17 +138,20 @@ local function extend(world,path,mode)
      if mesh and slot<=0 then
       -- Cooked stock renderers carry the old indices. Resolve their materials'
       -- denominations against the same palette used for the authored renderers.
+      -- A stock renderer without a banknote material has no denomination of
+      -- its own. Its old index may be another currency mod's row.
       local visibility=renderer.RendererVisibility
       local tag=stockTag(renderer)
-      local index=visibility
-      if tag then index=P.palette[tag]end
+      local index=tag and P.palette[tag]
       if index==nil or P.replaced[index]then
        renderer.RendererVisibility=20000+visibility;P.suppressed=P.suppressed+1
       else
-       renderer.RendererVisibility=index
+       renderer.RendererVisibility=index;drawn[index]=true
       end
      end
+     if mesh and slot>#R.order then free[slot]=free[slot]or{};table.insert(free[slot],renderer)end
      if d and mesh then
+      drawn[d.pileIndex]=true
       if stockBindings then restoreMaterialBindings(renderer,stockBindings);packRendererParameters(world,renderer,d)end
       renderer.RendererVisibility=d.pileIndex
       A.retain(renderer)
@@ -131,7 +169,8 @@ local function extend(world,path,mode)
   end
  end
  assert(count>0 or P.activeCount==0,'No extendable Niagara pile renderers: '..path)
- P.systems[mode]=system;U.log('Extended '..mode..' pile: '..count..' Niagara renderers')
+ local placed,others=bindOthers(world,mode,P.palette,drawn,free,stockBindings)
+ P.systems[mode]=system;U.log('Extended '..mode..' pile: '..count..' Niagara renderers; other mods\' denominations: '..placed..' of '..others)
 end
 function P.install(world,capturedPalette)
  -- Resolve the game's actual bill palette once. Native CollectTagIndices then
