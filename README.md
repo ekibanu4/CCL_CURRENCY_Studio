@@ -3,14 +3,14 @@
 Visual currency editor and Currency Framework runtime for **Cash Cleaner Simulator**.
 Created by **Crazy Metal with Codex/GPT**.
 
-[Download 2.0.3 Beta](https://github.com/ekibanu4/CCL_CURRENCY_Studio/releases/tag/v2.0.3-beta)
+[Download 2.0.4 Beta](https://github.com/ekibanu4/CCL_CURRENCY_Studio/releases/tag/v2.0.4-beta)
 
 | Download | Purpose |
 | --- | --- |
-| CurrencyStudio-2.0.3-beta-Standalone.zip | Ready-to-run Windows editor; no Python needed |
-| CurrencyFramework-Core-0.14.2-beta.zip | Shared game engine; requires UE4SS and Project Packs |
+| CurrencyStudio-2.0.4-beta-Standalone.zip | Ready-to-run Windows editor; no Python needed |
+| CurrencyFramework-Core-0.14.3-beta.zip | Shared game engine; requires UE4SS and Project Packs |
 | Your chosen Project Pack ZIPs | Currencies, artwork, quests and frames; created in Studio |
-| CurrencyStudio-2.0.3-beta-Source.zip | Source and build instructions for review |
+| CurrencyStudio-2.0.4-beta-Source.zip | Source and build instructions for review |
 
 Core alone adds no currencies. Players install **UE4SS + Core + selected Project Packs**;
 the editor is needed only to create/edit them. New Core/Project ZIPs start with
@@ -19,15 +19,16 @@ extract into **Cash Cleaner Simulator**, the parent of the existing
 CashCleanerSimulator directory. Studio Settings still selects the inner game folder. For an
 existing 1.x combined mod use **Migrate combined...**, rather than manually overlaying.
 
-## 2.0.3 update
+## 2.0.4 update
 
-Restores dirt, goo and ink on piles of authored banknote packs. Each pile keeps
-its own contamination material state. The fix configures Niagara during startup;
-it adds no per-pile Lua scans. Studio now builds and exports Core **0.14.2 Beta**.
+Pack piles and dryers now bind materials for denominations registered by other
+currency mods, using unused slots in the selected Niagara template. Empty stock
+renderers are suppressed instead of drawing foreign rows without artwork.
+The previous per-pile contamination fix is retained. All binding happens once
+during startup, with no new per-pile Lua scans or external-mod dependency.
 
-Update the complete Studio folder for future builds, and install the new Core
-in the game. Existing Project Packs, artwork and saves remain valid; no pack
-rebuild is required for this fix. See [release notes](RELEASE_NOTES.md).
+Update Studio and install **Core 0.14.3 Beta** in the game. Existing Project
+Packs need no rebuild. See [release notes](RELEASE_NOTES.md).
 
 ## Create a pack
 
@@ -82,7 +83,7 @@ caches are not part of this repository.
 [NEXUS_REVIEW.md](NEXUS_REVIEW.md) documents the submitted artifact, its hashes
 and file/process behavior. [VALIDATION.md](VALIDATION.md) and
 [validation-summary.json](validation-summary.json) record the checks performed.
-Tag `v2.0.3-beta` identifies the release source snapshot.
+Tag `v2.0.4-beta` identifies the release source snapshot.
 [release-provenance.json](release-provenance.json) binds source and resource inputs
 to that release by SHA-256. Earlier releases retain their original tags.
 
@@ -149,11 +150,11 @@ modified by resource preparation or application compilation.
 ```
 
 Output: `Build/standalone/CurrencyStudio/CurrencyStudio.exe`. Keep the entire
-`CurrencyStudio` folder together. This is the mode used for release 2.0.3. All libraries
+`CurrencyStudio` folder together. This is the mode used for release 2.0.4. All libraries
 and data remain inspectable. CashStudioData stays inside the distribution,
 beside CurrencyStudio.exe. The core is a directory, not an embedded/nested ZIP.
 
-### Optional onefile build (not the 2.0.3 distribution)
+### Optional onefile build (not the 2.0.4 distribution)
 
 ```powershell
 .\.venv\Scripts\python.exe -B Tools/build.py --tools-dir ThirdParty/bin --mode onefile
@@ -185,7 +186,7 @@ After preparing the resources:
 # After compiling the standalone application:
 .\.venv\Scripts\python.exe -B Tools/test_coin_editor_exe.py
 .\.venv\Scripts\python.exe -B Tools/test_coin_roll_artwork_exe.py
-# Onefile is optional and is not the published 2.0.3 format.
+# Onefile is optional and is not the published 2.0.4 format.
 .\.venv\Scripts\python.exe -B Tools/audit_repository.py
 ```
 

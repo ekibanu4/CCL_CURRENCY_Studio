@@ -1,8 +1,8 @@
-# Nexus source review — Currency Studio 2.0.3-beta
+# Nexus source review — Currency Studio 2.0.4-beta
 
 Creator: Crazy Metal with Codex/GPT.
-Exact source: https://github.com/ekibanu4/CCL_CURRENCY_Studio/tree/v2.0.3-beta
-Core runtime: 0.14.2-beta. Python3.12/Nuitka4.3.4 standalone distribution.
+Exact source: https://github.com/ekibanu4/CCL_CURRENCY_Studio/tree/v2.0.4-beta
+Core runtime: 0.14.3-beta. Python3.12/Nuitka4.3.4 standalone distribution.
 
 ## Build from source
 
@@ -23,15 +23,14 @@ reproducibility is not claimed because compiler paths/timestamps may differ.
 
 ## Included changes and checks
 
-See RELEASE_NOTES.md and validation-summary.json. This release restores complete
-native Niagara pack-material bindings and uses renderer texture/color constants
-with immutable donor materials. Niagara owns per-component instances; no new
-per-pile Lua scans or bill-list traversal are introduced. Studio includes the
-updated Core for future builds and exports. Source/package, actual compiled
-standalone and dummy-install checks pass. Native probes retain all 39 installed
-mods and copied saves. Dirt/goo/ink render separately and exit cleanly; the clean
-control's first render-target picture remains inconclusive. The user confirmed
-dirt and ink in normal play. No broad gameplay-suite claim is made.
+See RELEASE_NOTES.md and validation-summary.json. PR10 adds startup binding for
+pack/dryer denominations provided by other mods and suppresses empty stock
+renderers. The prior per-component pack contamination fix is retained. Foreign
+materials are obtained through the native visual lookup; no dependency, handshake
+or per-pile Lua traversal is introduced. The actual installed More Currencies
+1.3.6 was used in an isolated native check, with Bank Teller 0.3.0 excluded by
+user request. Source/package and compiled standalone checks also pass.
+See validation notes for exact scope and the first clean-control capture limit.
 
 ## Distribution behavior
 

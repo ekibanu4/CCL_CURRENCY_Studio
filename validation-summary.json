@@ -1,7 +1,7 @@
 {
-  "version": "2.0.3-beta",
-  "runtime_version": "0.14.2-beta",
-  "validation_date": "2026-12-14",
+  "version": "2.0.4-beta",
+  "runtime_version": "0.14.3-beta",
+  "validation_date": "2026-12-15",
   "source_tests": "PASS",
   "compiled_tests": {
     "result": "PASS",
@@ -24,10 +24,21 @@
     "core_budget_96": true,
     "vortex_game_root_wrapper": true
   },
-  "all_installed_mods": 39,
-  "native_checks": "Restored perfect 100-bill UAH pack piles; distinct dirt/goo/ink material states and rendered captures; clean process exit 0.",
-  "user_checks": "Dirt and ink confirmed; no goo available for user retest.",
-  "limitation": "Clean control actor active with zero contamination, but first capture blank; clean visual control inconclusive.",
+  "native_checks": {
+    "Pack": {
+      "rows": 110,
+      "foreign": 44
+    },
+    "Dryer": {
+      "rows": 110,
+      "foreign": 48
+    }
+  },
+  "installed_mods": 36,
+  "excluded_mods": [
+    "Bank Teller 0.3.0"
+  ],
+  "limitation": "First clean-control capture inconclusive; no full gameplay/performance suite.",
   "full_game_suite_run": false,
-  "installed_pack_and_save_hashes_preserved": true
+  "actual_files_and_save_preserved": true
 }

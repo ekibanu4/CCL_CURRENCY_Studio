@@ -6,7 +6,7 @@ local function array(rows)
 end
 local function name(text)return {ToString=function()return text end}end
 local function material(asset)
- return {GetFName=function()return name(asset)end,GetFullName=function()return asset end}
+ return {GetFName=function()return name(asset)end,GetFullName=function()return asset end,IsA=function()return false end}
 end
 local function renderer(visibility,asset,meshOnly)
  local donor=material(asset)
@@ -59,7 +59,56 @@ end}
 -- The dryer also has a reserve renderer for the custom note.
 table.insert(systems.Dryer.EmitterHandles[1].VersionedInstance.Emitter.VersionData[1].RendererProperties,
              renderer(10001,'MI_MoneyBill_USD10'))
+table.insert(systems.Dryer.EmitterHandles[1].VersionedInstance.Emitter.VersionData[1].RendererProperties,renderer(10002,'MI_MoneyBill_USD20'))
+local originalAssets=package.loaded.CFAssets
+local dynamicClass={}
+local foreign={}
+local function foreignMaterial(label,dynamic)
+ local m=material(label)
+ m.IsA=function(_,class)return dynamic and class==dynamicClass end
+ m.K2_GetTextureParameterValue=function(_,key)return label..'/'..key end
+ m.K2_GetVectorParameterValue=function()return {R=.2,G=.3,B=.4,A=1}end
+ return m
+end
+for _,mode in ipairs({'Pack','Dryer'})do
+ foreign[mode]={['Object.Property.Denomination.RUB.5']=foreignMaterial(mode..'_RUB5',false),
+ ['Object.Property.Denomination.RUB.10']=foreignMaterial(mode..'_RUB10',true),
+ ['Object.Property.Denomination.RUB.50']=foreignMaterial(mode..'_RUB50',false)}
+end
+local visual={}
+visual['Get Desired Pack Material']=function(_,_,_,tag)return foreign.Pack[tag]end
+visual['Get Desired Bill Material']=function(_,_,_,_,tag)return foreign.Dryer[tag]end
+originalAssets.load=function(path)
+ if path=='/Script/Engine.MaterialInstanceDynamic'then return dynamicClass end
+ assert(path=='/Game/Core/Objects/System/FL_Visual.FL_Visual_C')
+ return {GetCDO=function()return visual end}
+end
+package.loaded.CFUtil.tag=function(tag)return tag end
+local available={Pack={},Dryer={}}
+for _,mode in ipairs({'Pack','Dryer'})do
+ local rows=systems[mode].EmitterHandles[1].VersionedInstance.Emitter.VersionData[1].RendererProperties
+ for slot=3,6 do local r=renderer(10000+slot,'MI_MoneyPack_USD10');available[mode][slot]=r;table.insert(rows,r)end
+end
+local blank=renderer(14,'NoMoneyMaterial');table.insert(systems.Pack.EmitterHandles[1].VersionedInstance.Emitter.VersionData[1].RendererProperties,blank)
+palette['Object.Property.Denomination.RUB.5']=0
+palette['Object.Property.Denomination.RUB.10']=5
+palette['Object.Property.Denomination.RUB.20']=6 -- Missing material must remain disabled.
+palette['Object.Property.Denomination.RUB.50']=7
 assert(loadfile('Source/Scripts/CFPiles.lua'))().install({},palette)
+assert(blank.RendererVisibility>=20000,'Unidentified stock row must not draw a foreign denomination')
+for _,mode in ipairs({'Pack','Dryer'})do
+ assert(available[mode][3].RendererVisibility==0,'Foreign index zero was omitted')
+ assert(available[mode][4].RendererVisibility==5)
+ assert(available[mode][5].RendererVisibility==10005,'Missing material should stay disabled')
+ assert(available[mode][6].RendererVisibility==7,'Continue after missing foreign material')
+ assert(available[mode][3].OverrideMaterials[1].ExplicitMat==foreign[mode]['Object.Property.Denomination.RUB.5'])
+end
+local r=available.Pack[4]
+assert(r.OverrideMaterials[1].ExplicitMat:GetFullName()=='MI_MoneyPack_USD10','Never share a foreign MID between pack piles')
+assert(r.MaterialParameters.TextureParameters[1].Texture=='Pack_RUB10/Money BaseColor')
+assert(r.MaterialParameters.AttributeBindings[1].NiagaraVariable.Name:ToString()=='User.Dirtiness')
+print('FOREIGN_PILE_PASS pack/dryer MIC and MID; zero index; unknown stock suppressed; missing material skipped')
+
 assert(packStock.RendererVisibility==3 and dryerStock.RendererVisibility==3)
 assert(replacedStock.RendererVisibility>=20000 and reskin.RendererVisibility==4)
 assert(addon.RendererVisibility==1 and addon.MaterialParameters.TextureParameters[1].Texture=='pack/one.png')
