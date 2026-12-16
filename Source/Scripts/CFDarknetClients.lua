@@ -26,7 +26,7 @@ function C.bind(pack,quest,world)
  end
 end
 
-local function generatedQuest(q)
+function C.isGeneratedQuest(q)
  local tags=q.Info.GameplayTags.GameplayTags
  local hasType=false
  for i=1,tags:GetArrayNum()do
@@ -57,7 +57,7 @@ function C.installRandom(registry)
   local objective=U.unwrap(q.Objectives[1])
   if not U.valid(objective)or not(objective:IsA(provide)or objective:IsA(destroy))then return end
   local pack=byTag[U.tagName(objective.DesiredMoneyCurrency)]
-  if pack and generatedQuest(q)then C.bind(pack,q,world)end
+  if pack and C.isGeneratedQuest(q)then C.bind(pack,q,world)end
  end
  local function currentWorld()
   local gi=H.GetGameInstance()

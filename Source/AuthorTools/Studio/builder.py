@@ -29,6 +29,7 @@ SLOTS=PILE_CAPACITY
 FRONT=(8,6,1016,436);BACK=(8,446,1016,876)
 # SM_MoneyPack LOD0 ribbon UVs: wrapped U 627.25..967.5625, V 891..1004.
 RIBBON=(627,891,968,1005)
+LONG_PAPER_EDGE=(8,960,584,1020)
 DEFAULT_RIBBON_BASE='#F6EDBB'
 DEFAULT_STOCK_STRAP=Path(__file__).resolve().parent/'RibbonTemplate/BaseGameStrap.png'
 DONORS={5:'GBP.5',10:'USD.10',20:'USD.20',50:'USD.50',100:'USD.100'}
@@ -270,8 +271,10 @@ def make_atlases(note,bc,uv):
         # Paper edges come from the supplied banknote artwork.
         with Image.open(note['front'])as raw:
             raw=ImageOps.exif_transpose(raw).convert('RGB');edge=raw.crop((0,0,raw.width,min(raw.height,7)))
-            for box in((8,884,296,954),(8,960,584,1020),(586,928,1018,972)):
-                tile=edge.resize((box[2]-box[0],box[3]-box[1]),Image.Resampling.LANCZOS);draw=ImageDraw.Draw(tile)
+            for box in((8,884,296,954),LONG_PAPER_EDGE,(586,928,1018,972)):
+                # The stack mesh reads the long edge in the opposite U direction from the face.
+                sample=ImageOps.mirror(edge) if box==LONG_PAPER_EDGE else edge
+                tile=sample.resize((box[2]-box[0],box[3]-box[1]),Image.Resampling.LANCZOS);draw=ImageDraw.Draw(tile)
                 for y in range(1,tile.height,4):draw.line((0,y,tile.width,y),fill='#9e9b8e')
                 atlas.paste(tile,box[:2])
         atlas.save(bc)

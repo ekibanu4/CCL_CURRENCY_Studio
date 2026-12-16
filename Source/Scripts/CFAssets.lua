@@ -1,5 +1,6 @@
 local U=require('CFUtil');local H=require('UEHelpers')
 local A={hooks={}};local cache,owner={},nil
+local importedTextures={}
 function A.retain(o)
  assert(U.valid(o),'Cannot retain missing currency asset')
  if not U.valid(owner)then
@@ -28,7 +29,12 @@ function A.texture(world,path)
  local r=StaticFindObject('/Script/Engine.Default__KismetRenderingLibrary')
  local o=r:ImportFileAsTexture2D(world,path)
  assert(U.valid(o),'Currency PNG unavailable: '..path)
- cache[path]=A.retain(o);return o
+ cache[path]=A.retain(o)
+ importedTextures[o:GetAddress()]=path
+ return o
+end
+function A.importedTexturePath(texture)
+ if U.valid(texture)then return importedTextures[texture:GetAddress()]end
 end
 function A.hook(path,...)
  -- Keep the reflected UFunction alive as well as its owning class. UE4SS keeps

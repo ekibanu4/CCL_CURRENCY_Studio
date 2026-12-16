@@ -26,4 +26,38 @@ assert(pick(context,{},array('coins'))=='Object.Property.Denomination.USD')
 local c,d=out(),out();convert(context,array('coins'),c,d);assert(c.value=='Object.Property.Denomination.USD'and d.value=='None')
 Q.rules['cf-explicit-coins']={p={tag='Object.Property.Denomination.TST'},kind='coins'}
 assert(pick(context,{},array('cf-explicit-coins'))=='Object.Property.Denomination.TST')
+local function rules(...)
+ local list={...}
+ list.GetArrayNum=function(self)return #self end
+ return list
+end
+local function currency(code)return 'Object.Property.Denomination.'..code end
+registry.currencies={}
+for _,code in ipairs({'DKK_1997','VEF','ISK'})do
+ local tag=currency(code)
+ local pack={tag=tag,id=code:lower()}
+ registry.currencies[tag]=pack
+ local own=Q.ruleName(pack,'bills')
+ Q.rules[own]={p=pack,kind='bills'}
+ local result=Q.repairBillRules(rules(own,'money-clean-dry','in-case','no-fake','no-goo','bills-usd','bills-usd'),tag)
+ assert(table.concat(result,',')==own..',money-clean-dry,in-case,no-fake,no-goo')
+ assert(Q.repairBillRules(rules(own,'in-case'),tag)==nil)
+ assert(table.concat(Q.repairBillRules(rules('bills-usd','in-case','bills-usd'),tag),',')==own..',in-case')
+end
+assert(Q.repairBillRules(rules('bills-usd','no-fake'),currency('USD'))==nil)
+assert(Q.repairBillRules(rules('bills-usd10'),currency('DKK_1997'))==nil)
+assert(table.concat(Q.repairBillRules(rules('bills-usd','in-case'),currency('EUR')),',')=='bills-eur,in-case')
+local objective={
+ IsA=function()return true end,DesiredMoneyCurrency=currency('DKK_1997'),
+ ValidationRules=rules('cf-dkk_1997-bills','bills-usd','bills-usd','in-case'),
+ SetValidationRules=function(self,value)self.repaired=value end,
+}
+local registered=assert(hooks['/Script/CashCleanerSim.Quest:OnRegistered'])
+local quest={Objectives=rules(objective),Info={GameplayTags={GameplayTags=rules('Quest.Type.SortMoney')}}}
+registered(quest)
+assert(table.concat(objective.repaired,',')=='cf-dkk_1997-bills,in-case')
+objective.repaired=nil
+quest.Info.GameplayTags.GameplayTags=rules('Quest.Type.SortMoney','Quest.Category.Story')
+registered(quest)
+assert(objective.repaired==nil)
 print('PR5_RULES_PASS foreign-bills foreign-coins rolls native underscore digits failure-recovery late-registration generic own-rules')

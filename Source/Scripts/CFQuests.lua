@@ -63,6 +63,86 @@ local function pinnedCurrency(context,rules)
  return false
 end
 function Q.ruleName(p,kind,d)return 'cf-'..p.id:lower()..'-'..kind..(d and'-'..(kind=='coins'and d.minor_units or d.value)or'')end
+local denominationRoot='Object.Property.Denomination.'
+local stockCodes={usd=true,eur=true,jpy=true,gbp=true}
+local billForms={bills=true,packs=true,blocks=true}
+local function stockBillRule(name)
+ local kind,code,suffix=name:match('^(%a+)%-([a-z][a-z][a-z])(%d*)$')
+ if billForms[kind]and stockCodes[code]then return kind,code,suffix end
+end
+
+-- The native generator can append a currency-wide stock rule even after a
+-- custom-currency route has already picked the denomination for this objective.
+function Q.repairBillRules(rules,currency)
+ if currency:sub(1,#denominationRoot)~=denominationRoot then return end
+ local code=currency:sub(#denominationRoot+1):lower()
+ local pack=R.currencies and R.currencies[currency]
+ if not pack and not stockCodes[code]then return end
+ local needsRepair,matching={},{}
+ each(rules,function(value,i)
+  local name=U.name(value):lower()
+  local own=Q.rules[name]
+  local kind,other,suffix=stockBillRule(name)
+  if own and own.p.tag==currency and billForms[own.kind]then
+   matching[own.kind]=true
+  elseif kind and other==code then
+   matching[kind]=true
+  elseif kind and suffix==''then
+   needsRepair[i]=kind
+  end
+ end)
+ if not next(needsRepair)then return end
+ local hasCurrencyRule=next(matching)~=nil
+ local kept={}
+ each(rules,function(value,i)
+  local kind=needsRepair[i]
+  if not kind then
+   kept[#kept+1]=FName(U.name(value))
+  elseif not hasCurrencyRule and not matching[kind]then
+   local replacement=pack and Q.ruleName(pack,kind)or(kind..'-'..code)
+   kept[#kept+1]=FName(replacement)
+   matching[kind]=true
+  end
+ end)
+ return kept
+end
+
+local function installBillRuleRepair()
+ local clients=require('CFDarknetClients')
+ local provide=A.load('/Script/CashCleanerSim.QuestObjective_ProvideMoneyValue')
+ local subsystems=A.load('/Script/Engine.Default__SubsystemBlueprintLibrary')
+ local subsystemClass=A.load('/Script/CashCleanerSim.QuestSubsystem')
+ local function repair(quest)
+  if not U.valid(quest)then return end
+  local generated
+  each(quest.Objectives,function(objective)
+   if not U.valid(objective)or not objective:IsA(provide)then return end
+   local currency=U.tagName(objective.DesiredMoneyCurrency)
+   local rules=Q.repairBillRules(objective.ValidationRules,currency)
+   if not rules then return end
+   if generated==nil then generated=clients.isGeneratedQuest(quest)end
+   if generated then
+    objective:SetValidationRules(rules)
+    U.log('Repaired stock currency requirements on random quest for '..currency)
+   end
+  end)
+ end
+ A.hook('/Script/CashCleanerSim.Quest:OnRegistered',function()end,function(context)
+  repair(U.unwrap(context))
+ end)
+ -- Saved offers and active quests may come back without OnRegistered.
+ A.everyFrames(60,function()
+  local gi=H.GetGameInstance()
+  if not U.valid(gi)then return end
+  local world=gi:GetWorld()
+  if not U.valid(world)then return end
+  local quests=subsystems:GetWorldSubsystem(world,subsystemClass)
+  if not U.valid(quests)then return end
+  each(quests.AvailableQuests,repair)
+  each(quests.ActiveQuests,repair)
+ end)
+end
+
 local function query(p,d,kind)
  local tags={};local function add(name)tags[#tags+1]=U.tag(name);return #tags-1 end
  local typeIndex=add('Object.Specific.'..kinds[kind]);local valueIndex=add(d and d.tag or p.tag)
@@ -257,6 +337,7 @@ function Q.install()
   return U.tag(choices[math.random(#choices)])
  end)
  Q.ready=true;U.log('Quest generator: '..#R.packs..' custom currencies; native rules and activities extended')
+ installBillRuleRepair()
  require('CFDarknetClients').installRandom(R)
  require('CFStory').install()
 end

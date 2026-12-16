@@ -1,5 +1,8 @@
 local U=require('CFUtil');local A=require('CFAssets');local R=require('CFRegistry')
 local V={cache={}};local lib,packClass,stackClass;local resolving=0
+local stockReferences={}
+local packWrites,writeOrder={},{}
+local writeSlot,repairLogs=0,0
 -- Older UE4SS builds retain references to property-name strings (issue #1270).
 -- Keep these keys alive for the life of the hooks instead of concatenating them.
 local topFields={denomination='TopDenomination',rare='TopRare',material='TopMaterial',fake='TopFake'}
@@ -44,10 +47,60 @@ function V.applyPackTape(world,m,d)
  local reference=V.material(world,d,'Pack',false)
  for _,name in ipairs({'TapeColorA','TapeColorB'})do m:SetVectorParameterValue(FName(name),reference:K2_GetVectorParameterValue(FName(name)))end
 end
+local function rememberPackWrite(m,tag)
+ local address=m:GetAddress()
+ if packWrites[address]then
+  packWrites[address].tag=tag
+  return
+ end
+ writeSlot=writeSlot%512+1
+ local previous=writeOrder[writeSlot]
+ if previous and packWrites[previous.address]==previous then packWrites[previous.address]=nil end
+ local entry={address=address,tag=tag}
+ writeOrder[writeSlot]=entry;packWrites[address]=entry
+end
+local function repairStockFace(actor,material,tag,homogeneous)
+ local artwork=material:K2_GetTextureParameterValue(FName('Money BaseColor'))
+ local path=A.importedTexturePath(artwork)
+ if not path then return end
+ -- A reused MID can still hold an authored override even when the game's
+ -- material lookup has selected the correct immutable stock parent.
+ local parent=material.Parent
+ if not U.valid(parent) then return end
+ local dynamicClass=A.load('/Script/Engine.MaterialInstanceDynamic')
+ if parent:IsA(dynamicClass)then return end
+ local key=parent:GetAddress()
+ local stock=stockReferences[key]
+ if not U.valid(stock)then
+  stock=StaticFindObject('/Script/Engine.Default__KismetMaterialLibrary'):CreateDynamicMaterialInstance(actor,parent,FName('None'),0)
+  if not U.valid(stock)then return end
+  A.retain(stock);stockReferences[key]=stock
+ end
+ local base=stock:K2_GetTextureParameterValue(FName('Money BaseColor'))
+ if not U.valid(base)or A.importedTexturePath(base)then return end
+ material:SetTextureParameterValue(FName('Money BaseColor'),base)
+ local uv=stock:K2_GetTextureParameterValue(FName('MoneyFactoryMark'))
+ if U.valid(uv)then material:SetTextureParameterValue(FName('MoneyFactoryMark'),uv)end
+ if homogeneous then
+  for _,name in ipairs({'TapeColorA','TapeColorB'})do
+   material:SetVectorParameterValue(FName(name),stock:K2_GetVectorParameterValue(FName(name)))
+  end
+ end
+ local mid=material:GetAddress()
+ local previous=packWrites[mid]
+ packWrites[mid]=nil
+ if repairLogs<40 then
+  repairLogs=repairLogs+1
+  U.log(('PACK_ART_REPAIRED tag=%s mid=%s removed=%s lastAuthoredPackWrite=%s'):format(
+   tag,tostring(mid),path:match('CurrencyPacks/(.*)')or path:match('[^/\\]+$')or'unknown',
+   previous and previous.tag or'not observed'))
+ end
+end
 function V.updatePack(a)
  -- Mesh.CreateDynamicMaterialInstance reuses a MID supplied as its parent.
  -- Return a native immutable parent to BP_MoneyPack, then decorate its OWN MIDs.
  -- Otherwise native Mixed handling overwrites the shared palette cache.
+ local homogeneous=not a.GameplayTags:HasTag(U.tag('Object.Property.Mixed'),false)
  for _,fields in ipairs(packSides)do
   local denomination=a[fields.denomination]
   local tag=U.tagName(denomination)
@@ -56,13 +109,16 @@ function V.updatePack(a)
   local m=a[fields.material]
   if d and U.valid(m)then
    m:SetTextureParameterValue(FName('Money BaseColor'),A.texture(a,d.pack.root..'/'..d.texture))
+   rememberPackWrite(m,tag)
    local uv
    if d.keep_native_uv and d.native_existing and not a[fields.fake]then uv=V.material(a,d,'Bill',false):K2_GetTextureParameterValue(FName('MoneyFactoryMark'))
    else uv=A.texture(a,d.pack.root..'/'..(a[fields.fake]and d.pack.fake_uv or d.uv))end
    m:SetTextureParameterValue(FName('MoneyFactoryMark'),uv)
    -- Native Mixed handling owns the neutral tape. Custom colours apply only
    -- when the native pack says its contents are homogeneous.
-   if not a.GameplayTags:HasTag(U.tag('Object.Property.Mixed'),false)then V.applyPackTape(a,m,d)end
+   if homogeneous then V.applyPackTape(a,m,d)end
+  elseif U.valid(m)and R.nativeSnapshot[tag]then
+   repairStockFace(a,m,tag,homogeneous)
   end
  end
 end

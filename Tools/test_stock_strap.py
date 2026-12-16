@@ -28,7 +28,9 @@ def main():
         custom = work / 'custom.png'
         Image.new('RGB', (341, 114), 'black').save(custom)
         art = work / 'bill.png'
-        Image.new('RGB', (1008, 430), 'blue').save(art)
+        face=Image.new('RGB', (1008, 430), 'blue')
+        face.paste((255,0,0), (0,0,504,430))
+        face.save(art)
         app = ui.Studio()
         try:
             app.add_currency()
@@ -56,6 +58,10 @@ def main():
             with open_package(result['zip']) as archive, Image.open(stock) as source:
                 with Image.open(io.BytesIO(archive.read(name))) as atlas:
                     assert atlas.crop(builder.RIBBON).tobytes() == source.convert('RGB').tobytes()
+                    top=atlas.crop(builder.FRONT)
+                    edge=atlas.crop(builder.LONG_PAPER_EDGE)
+                    assert top.getpixel((40,0)) == edge.getpixel((edge.width-41,0)) == (255,0,0)
+                    assert top.getpixel((top.width-41,0)) == edge.getpixel((40,0)) == (0,0,255)
             app.open_package_source(result['zip'])
             app.composition.selection_set('base:0')
             app.edit_base_currency()
